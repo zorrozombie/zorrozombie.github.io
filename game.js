@@ -5,66 +5,76 @@
      CONFIGURACIÓN Y UTILIDADES
      ============================================================ */
   const C = Object.assign({
-    nombre: 'NOMBRE', de: '', edad: 5, mensajeFinal: [],
+    nombre: '', de: '', edad: 5, petalos: 3, mensajeFinal: [],
     imageBase: 'assets/img/', bgExt: ['webp', 'jpg', 'png'], charExt: ['png', 'webp'],
-    placeholders: true, velocidad: 24, musica: ''
+    alias: {}, placeholders: true, marcoDialogo: false, velocidad: 24, musica: ''
   }, window.CONFIG || {});
 
   const qs = new URLSearchParams(location.search);
-  if (qs.get('nombre')) C.nombre = qs.get('nombre').slice(0, 40);
-  const NAME = C.nombre;
-  const STORY = window.STORY, CHARS = window.CHARS || {};
-  const SAVE_KEY = 'caraval-zorrozombie-save';
+  const PREFILL = (qs.get('nombre') || (C.nombre !== 'NOMBRE' ? C.nombre : '') || '').slice(0, 24);
+  let NAME = PREFILL || 'Invitado';
+
+  const STORY = window.STORY, A = window.ASSETS, CLUES = window.CLUES, NIGHTS = window.NIGHTS;
+  const SAVE_KEY = 'caraval-cinco-noches-save';
 
   const $ = (s) => document.querySelector(s);
-  const sub = (s) => String(s || '').replace(/\{n\}/g, NAME);
+  const sub = (s) => String(s || '').replace(/\{n\}|\{NOMBRE\}/g, NAME);
   const rand = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const exts = (v) => [].concat(v);
   const shuffle = (arr) => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
 
-  document.title = 'Caraval · para ' + NAME;
-
-  /* Carga una imagen probando varias extensiones en orden */
-  function loadFirst(base, list, ok) {
+  function urlsFor(bases, list) {
+    const out = [];
+    bases.forEach((b) => list.forEach((e) => out.push(C.imageBase + b + '.' + e)));
+    return out;
+  }
+  function loadFirstUrl(urls, ok) {
     let i = 0;
     (function next() {
-      if (i >= list.length) return;
-      const url = C.imageBase + base + '.' + list[i++];
+      if (i >= urls.length) return;
+      const u = urls[i++];
       const img = new Image();
-      img.onload = () => ok(url, img);
+      img.onload = () => ok(u, img);
       img.onerror = next;
-      img.src = url;
+      img.src = u;
     })();
   }
 
   /* ============================================================
      ESTADO
      ============================================================ */
-  const freshState = () => ({ bg: null, bgc: ['#1b1035', '#3a1a4f'], left: null, right: null, night: 0, clues: [] });
+  const freshState = () => ({
+    bg: null, cg: null, left: null, right: null, night: 0, pal: '0',
+    clues: [], petals: C.petalos, nightStart: null, repeat: false, seen: {}, name: ''
+  });
   let state = freshState();
   let curId = null, curNode = null;
   let typing = false, typeTimer = null, fullText = '', pendingCb = null;
   let overlay = 'title'; // title | game | cake | end
+  let modal = false;
+  let cakeReplay = false;
 
   function save(id) { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ id, state })); } catch (e) {} }
   function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && STORY[s.id] && s.state) return s; } catch (e) {} return null; }
   function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
 
   /* ============================================================
-     FONDOS Y PERSONAJES
+     IMÁGENES: FONDOS, CG, PERSONAJES E INTERFAZ
      ============================================================ */
   let layerIdx = 0;
-  function setBg(key, cols) {
+  function setBg(key) {
     const layers = [$('#bg0'), $('#bg1')];
     const next = layers[1 - layerIdx], prev = layers[layerIdx];
-    cols = cols || ['#1b1035', '#3a1a4f'];
+    const cols = (A.bgc && A.bgc[key]) || ['#1b1035', '#3a1a4f'];
     next.style.backgroundImage = 'linear-gradient(160deg,' + cols[0] + ',' + cols[1] + ')';
     next.removeAttribute('data-label');
     next.dataset.key = key || '';
     if (key) {
-      if (C.placeholders) next.setAttribute('data-label', '[ falta imagen: bg_' + key + '.' + exts(C.bgExt)[0] + ' ]');
-      loadFirst('bg_' + key, exts(C.bgExt), (url) => {
+      if (C.placeholders) next.setAttribute('data-label', '[ falta imagen: bg/' + key + '.' + exts(C.bgExt)[0] + ' · ' + ((A.bg && A.bg[key]) || '') + ' ]');
+      const bases = ['bg/' + key];
+      if (C.alias && C.alias[key]) bases.push(C.alias[key]);
+      loadFirstUrl(urlsFor(bases, exts(C.bgExt)), (url) => {
         if (next.dataset.key !== key) return;
         next.style.backgroundImage = 'url("' + url + '")';
         next.removeAttribute('data-label');
@@ -75,65 +85,127 @@
     layerIdx = 1 - layerIdx;
   }
 
+  function setCg(key) {
+    const el = $('#cg'), game = $('#game');
+    el.dataset.key = key || '';
+    if (!key) { el.style.opacity = 0; game.classList.remove('cg-on'); el.removeAttribute('data-label'); return; }
+    game.classList.add('cg-on');
+    el.style.backgroundImage = 'linear-gradient(160deg,#1a0b2e,#5a1a44)';
+    if (C.placeholders) el.setAttribute('data-label', '[ falta imagen: cg/' + key + '.' + exts(C.bgExt)[0] + ' · ' + ((A.cg && A.cg[key]) || '') + ' ]');
+    else el.removeAttribute('data-label');
+    loadFirstUrl(urlsFor(['cg/' + key], exts(C.bgExt)), (url) => {
+      if (el.dataset.key !== key) return;
+      el.style.backgroundImage = 'url("' + url + '")';
+      el.removeAttribute('data-label');
+    });
+    el.style.opacity = 1;
+  }
+
+  const CHAR_COLORS = { s: '#4f7fe0', t: '#e2467f', j: '#d08a3c', l: '#7a35b8', d: '#4a4a5a', a: '#2fa99f', n: '#8a5a3a', r: '#c94a4a', g: '#6a6a7a', c: '#a02a3a', p: '#9a8ab8' };
+  function charColor(id) { return id.startsWith('jo') ? '#c78a3a' : (CHAR_COLORS[id[0]] || '#888'); }
+
   function setChar(slot, id) {
     const el = $('#char-' + slot);
-    el.classList.remove('show');
+    el.classList.remove('show', 'ghost');
     el.innerHTML = '';
     el.dataset.id = id || '';
     if (!id) return;
-    const def = CHARS[id] || { name: id, color: '#888' };
+    const info = (A.poses && A.poses[id]) || [id, ''];
+    const col = charColor(id);
     const wrap = document.createElement('div');
     wrap.className = 'sprite ph';
     wrap.innerHTML =
-      '<svg viewBox="0 0 200 400" aria-hidden="true"><ellipse cx="100" cy="95" rx="48" ry="55" fill="' + def.color + '"/>' +
-      '<path d="M18 400 C18 250 60 188 100 188 C140 188 182 250 182 400 Z" fill="' + def.color + '"/></svg>';
+      '<svg viewBox="0 0 200 400" aria-hidden="true"><ellipse cx="100" cy="95" rx="48" ry="55" fill="' + col + '"/>' +
+      '<path d="M18 400 C18 250 60 188 100 188 C140 188 182 250 182 400 Z" fill="' + col + '"/></svg>';
     if (C.placeholders) {
       const sp = document.createElement('span');
-      sp.textContent = def.name + '\n[ falta: char_' + id + '.' + exts(C.charExt)[0] + ' ]';
-      sp.style.whiteSpace = 'pre-line';
+      sp.textContent = info[0] + ' · ' + info[1] + '\n[ falta: char/' + id + '.' + exts(C.charExt)[0] + ' ]';
       wrap.appendChild(sp);
     }
     el.appendChild(wrap);
-    loadFirst('char_' + id, exts(C.charExt), (url, img) => {
+    loadFirstUrl(urlsFor(['char/' + id], exts(C.charExt)), (url, img) => {
       if (el.dataset.id !== id) return;
-      img.alt = def.name;
+      img.alt = info[0];
       wrap.className = 'sprite';
       wrap.innerHTML = '';
       wrap.appendChild(img);
     });
+    if (id === 'p01') el.classList.add('ghost');
     void el.offsetWidth;
     el.classList.add('show');
   }
 
+  const UI = {};
+  function loadUi() {
+    const ex = exts(C.charExt);
+    [['petalFull', 'u03'], ['petalEmpty', 'u04'], ['book', 'u01'], ['card', 'u02'], ['hourglass', 'u06'], ['frame', 'u05']].forEach((p) => {
+      if (p[0] === 'frame' && !C.marcoDialogo) return;
+      loadFirstUrl(urlsFor(['ui/' + p[1]], ex), (url) => { UI[p[0]] = url; applyUi(); });
+    });
+  }
+  function applyUi() {
+    updateHud();
+    if (UI.frame) { const d = $('#dialog'); d.style.backgroundImage = 'url("' + UI.frame + '")'; d.classList.add('framed'); }
+  }
+
+  function applyPal() { $('#game').dataset.pal = state.pal || '0'; }
   function renderState() {
-    setBg(state.bg, state.bgc);
+    setBg(state.bg);
+    setCg(state.cg);
     setChar('left', state.left);
     setChar('right', state.right);
+    applyPal();
     updateHud();
   }
 
   /* ============================================================
-     HUD
+     HUD, DESTELLOS, AVISOS
      ============================================================ */
-  let toastTimer = null;
   function updateHud() {
-    $('#hud').hidden = state.night === 0;
-    const moons = $('#moons');
-    moons.innerHTML = '';
-    for (let i = 1; i <= 5; i++) {
-      const m = document.createElement('i');
-      m.className = 'moon' + (i <= state.clues.length ? ' done' : (i === state.night ? ' now' : ''));
-      moons.appendChild(m);
-    }
+    $('#hud').hidden = state.night === 0 || overlay === 'cake' || overlay === 'end' || overlay === 'title';
     $('#night-label').textContent = 'Noche ' + state.night + ' de 5';
-    $('#clue-count').textContent = '✦ ' + state.clues.length + '/5';
+    const box = $('#petals');
+    box.innerHTML = '';
+    for (let i = 0; i < C.petalos; i++) {
+      const full = i < state.petals;
+      const p = document.createElement('i');
+      p.className = 'petal' + (full ? '' : ' empty');
+      const url = full ? UI.petalFull : UI.petalEmpty;
+      if (url) { p.classList.add('img'); p.style.backgroundImage = 'url("' + url + '")'; }
+      box.appendChild(p);
+    }
+    $('#book-count').textContent = state.clues.length + '/5';
   }
-  function toast(msg) {
-    const t = $('#toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+
+  let chapterTimer = null, sfxTimer = null, flashTimer = null, bwTimer = null;
+  function showChapter(txt) {
+    const el = $('#chapter');
+    el.textContent = txt;
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+    clearTimeout(chapterTimer);
+    chapterTimer = setTimeout(() => el.classList.remove('show'), 3100);
+  }
+  function showSfx(txt) {
+    const el = $('#sfx');
+    el.textContent = '♪ [' + txt + ']';
+    el.classList.add('show');
+    clearTimeout(sfxTimer);
+    sfxTimer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+  function doFlash(kind) {
+    if (kind === 'bw') {
+      const g = $('#game');
+      g.classList.add('bw');
+      clearTimeout(bwTimer);
+      bwTimer = setTimeout(() => g.classList.remove('bw'), 1600);
+      return;
+    }
+    const f = $('#flash');
+    f.className = 'f-' + kind;
+    void f.offsetWidth;
+    f.className = 'f-' + kind + ' run';
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => { f.className = ''; }, 1100);
   }
 
   /* ============================================================
@@ -163,7 +235,7 @@
     clearInterval(typeTimer);
     typing = false;
     $('#text').textContent = fullText;
-    $('#next-hint').style.visibility = (curNode && curNode.next) ? 'visible' : 'hidden';
+    $('#next-hint').style.visibility = (curNode && curNode.next && !curNode.input) ? 'visible' : 'hidden';
     if (pendingCb) { const f = pendingCb; pendingCb = null; f(); }
   }
 
@@ -182,33 +254,141 @@
     box.hidden = false;
   }
 
+  function showNameInput(next) {
+    const box = $('#choices');
+    box.innerHTML = '';
+    const f = document.createElement('form');
+    f.className = 'name-form';
+    const inp = document.createElement('input');
+    inp.id = 'name-input'; inp.maxLength = 24; inp.placeholder = 'Escribe tu nombre…'; inp.autocomplete = 'off';
+    inp.value = PREFILL;
+    const b = document.createElement('button');
+    b.type = 'submit'; b.className = 'choice'; b.textContent = 'Firmar el contrato ✒️';
+    f.appendChild(inp); f.appendChild(b);
+    f.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const v = inp.value.trim();
+      if (!v) { inp.classList.add('shake'); setTimeout(() => inp.classList.remove('shake'), 500); inp.focus(); return; }
+      NAME = v.slice(0, 24);
+      state.name = NAME;
+      hideChoices();
+      goto(next);
+    });
+    box.appendChild(f);
+    box.hidden = false;
+    setTimeout(() => inp.focus(), 60);
+  }
+
+  /* ============================================================
+     PISTAS, CUADERNO, RELOJ DE ARENA
+     ============================================================ */
+  function showClueCard(n) {
+    const c = CLUES[n - 1];
+    if (!c) return;
+    $('#clue-num').textContent = 'Pista ' + n + ' de 5';
+    $('#clue-title').textContent = c.title;
+    $('#clue-text').textContent = c.text;
+    const card = $('#clue-card .clue-card');
+    if (UI.card) card.style.backgroundImage = 'url("' + UI.card + '")';
+    $('#clue-card').hidden = false;
+    modal = true;
+    setTimeout(() => $('#clue-ok').focus(), 50);
+  }
+  function closeModal(id) { $(id).hidden = true; modal = false; }
+  $('#clue-ok').addEventListener('click', () => closeModal('#clue-card'));
+
+  function openNotebook() {
+    if (overlay !== 'game' || modal) return;
+    const pages = $('#book-pages');
+    pages.innerHTML = '';
+    CLUES.forEach((c, i) => {
+      const d = document.createElement('div');
+      const got = state.clues.includes(i + 1);
+      d.className = 'page' + (got ? '' : ' locked');
+      if (got) { const b = document.createElement('b'); b.textContent = c.title; d.appendChild(b); d.appendChild(document.createTextNode(c.text)); }
+      else d.textContent = 'Página ' + (i + 1) + ': aún en blanco…';
+      pages.appendChild(d);
+    });
+    if (UI.book) $('#notebook .book').style.backgroundImage = 'url("' + UI.book + '")';
+    $('#notebook').hidden = false;
+    modal = true;
+  }
+  $('#book-btn').addEventListener('click', openNotebook);
+  $('#book-close').addEventListener('click', () => closeModal('#notebook'));
+
+  function showHourglass() {
+    const card = $('#hourglass .hourglass-card');
+    if (UI.hourglass) card.style.backgroundImage = 'url("' + UI.hourglass + '")';
+    state.petals = C.petalos;
+    state.repeat = true;
+    updateHud();
+    save(state.nightStart || 'n1a');
+    $('#hourglass').hidden = false;
+    modal = true;
+  }
+  $('#hourglass-ok').addEventListener('click', () => { closeModal('#hourglass'); goto(state.nightStart || 'n1a'); });
+
+  $('#size-btn').addEventListener('click', () => {
+    const on = document.body.classList.toggle('big');
+    try { localStorage.setItem('caraval-big', on ? '1' : ''); } catch (e) {}
+  });
+  try { if (localStorage.getItem('caraval-big')) document.body.classList.add('big'); } catch (e) {}
+
   /* ============================================================
      FLUJO DE LA HISTORIA
      ============================================================ */
-  function applyNode(n) {
-    if (n.bg !== undefined && n.bg !== state.bg) {
-      state.bg = n.bg;
-      if (n.bgc) state.bgc = n.bgc;
-      setBg(state.bg, state.bgc);
-    }
+  function applyNode(n, id, silent) {
+    if (n.bg !== undefined && n.bg !== state.bg) { state.bg = n.bg; setBg(state.bg); }
+    if ('cg' in n && n.cg !== state.cg) { state.cg = n.cg; setCg(n.cg); }
     if ('left' in n && n.left !== state.left) { state.left = n.left; setChar('left', n.left); }
     if ('right' in n && n.right !== state.right) { state.right = n.right; setChar('right', n.right); }
-    if (n.night && n.night !== state.night) { state.night = n.night; updateHud(); }
+    if (n.night && n.night !== state.night) { state.night = n.night; state.pal = String(n.night); applyPal(); }
+    if (n.pal !== undefined && n.pal !== state.pal) { state.pal = n.pal; applyPal(); }
+    if (n.start) {
+      state.nightStart = id;
+      if (!silent) showChapter('Noche ' + n.night + ' · ' + NIGHTS[n.night]);
+    }
     if (n.clue && !state.clues.includes(n.clue)) {
       state.clues.push(n.clue);
-      updateHud();
-      toast('✦ Pista conseguida: ' + n.clue);
+      state.repeat = false;
+      if (!silent) showClueCard(n.clue);
     }
+    if (!silent) {
+      if (n.flash) doFlash(n.flash);
+      if (n.sfx) showSfx(n.sfx);
+    }
+    updateHud();
   }
 
-  function goto(id) {
+  function loseHeart() {
+    state.petals = Math.max(0, state.petals - 1);
+    updateHud();
+    const ps = $('#petals').querySelectorAll('.petal');
+    if (ps[state.petals]) ps[state.petals].classList.add('lost');
+    doFlash('red');
+  }
+
+  function showSkip() { $('#skip').hidden = false; }
+  function hideSkip() { $('#skip').hidden = true; }
+  $('#skip').addEventListener('click', () => {
+    let n = curNode, id = curId;
+    while (n.next && state.seen[n.next]) {
+      const nx = STORY[n.next];
+      if (!nx || nx.choices || nx.input || nx.fail || nx.type) break;
+      id = n.next; n = nx;
+      applyNode(n, id, true);
+    }
+    goto(n.next);
+  });
+
+  function goto(id, restoring) {
     const n = STORY[id];
     if (!n) { console.error('Nodo no encontrado:', id); return; }
     curId = id; curNode = n;
-    hideChoices();
+    hideChoices(); hideSkip();
     $('#game').classList.toggle('fail', !!n.fail);
 
-    if (n.type === 'cake') { save(id); startCake(); return; }
+    if (n.type === 'cake') { save(id); startCake(n); return; }
     if (n.type === 'end') { showEnd(); return; }
 
     overlay = 'game';
@@ -218,26 +398,44 @@
     $('#end').hidden = true;
     $('#title').hidden = true;
 
-    applyNode(n);
+    applyNode(n, id, false);
+    if (n.fail && !restoring) loseHeart();
+    const wasSeen = !!state.seen[id];
+    state.seen[id] = 1;
     save(n.fail ? n.retry : id);
-    say(n.who, n.text, () => {
+    if (state.repeat && wasSeen && n.next && !n.choices && !n.input && !n.fail) showSkip();
+
+    const text = n.fail && n.moral ? n.text + '\n\n«' + n.moral + '»' : n.text;
+    say(n.who, text, () => {
       if (n.choices) showChoices(n.choices);
-      else if (n.fail) showChoices([{ t: 'Volver a intentarlo ↺', next: n.retry }], true, 'retry');
+      else if (n.input) showNameInput(n.next);
+      else if (n.fail) {
+        if (state.petals <= 0) showHourglass();
+        else showChoices([{ t: 'Volver a intentarlo ↺', next: n.retry }], true, 'retry');
+      }
     });
   }
 
   function advance() {
-    if (overlay !== 'game') return;
+    if (overlay !== 'game' || modal) return;
     if (typing) { finishTyping(); return; }
-    if (curNode && curNode.next && $('#choices').hidden) goto(curNode.next);
+    if (curNode && curNode.next && !curNode.input && $('#choices').hidden) goto(curNode.next);
   }
 
   document.addEventListener('click', (e) => {
-    if (overlay !== 'game') return;
-    if (e.target.closest('button')) return;
+    if (overlay !== 'game' || modal) return;
+    if (e.target.closest('button, input, form, #choices, #hud')) return;
     advance();
   });
   document.addEventListener('keydown', (e) => {
+    if (e.target && e.target.matches && e.target.matches('input, textarea')) return;
+    if (modal) {
+      if (e.key === 'Escape' || e.key === 'Enter') {
+        if (!$('#clue-card').hidden) closeModal('#clue-card');
+        else if (!$('#notebook').hidden) closeModal('#notebook');
+      }
+      return;
+    }
     if (overlay !== 'game') return;
     if (e.key === ' ' || e.key === 'Enter') {
       if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
@@ -250,7 +448,7 @@
   });
 
   /* ============================================================
-     TÍTULO, FINAL Y MÚSICA
+     TÍTULO, FINAL, POST-CRÉDITOS Y MÚSICA
      ============================================================ */
   let bgm = null, musicOn = true;
   function startMusic() {
@@ -270,24 +468,26 @@
     });
   }
 
-  $('#title-sub').textContent = 'Un juego para ' + NAME;
-  const saved = loadSave();
-  if (saved) $('#btn-continue').hidden = false;
+  if (loadSave()) $('#btn-continue').hidden = false;
 
   $('#btn-start').addEventListener('click', () => {
     clearSave();
     state = freshState();
+    NAME = PREFILL || 'Invitado';
     renderState();
     startMusic();
-    goto('intro1');
+    overlay = 'game';
+    goto('p1');
   });
   $('#btn-continue').addEventListener('click', () => {
     const s = loadSave();
     if (!s) return;
-    state = s.state;
+    state = Object.assign(freshState(), s.state);
+    if (state.name) NAME = state.name;
     renderState();
     startMusic();
-    goto(s.id);
+    overlay = 'game';
+    goto(s.id, true);
   });
   $('#btn-again').addEventListener('click', () => {
     stopEndBursts();
@@ -297,9 +497,26 @@
     $('#title').hidden = false;
     overlay = 'title';
     $('#ui').hidden = true;
-    $('#hud').hidden = true;
     $('#btn-continue').hidden = true;
+    updateHud();
   });
+  $('#btn-blow-again').addEventListener('click', () => {
+    stopEndBursts();
+    cakeReplay = true;
+    startCake(STORY.cake);
+  });
+  $('#btn-save-cake').addEventListener('click', saveCakePng);
+  $('#btn-post').addEventListener('click', () => {
+    const fig = $('#post-figure');
+    fig.innerHTML = '<svg viewBox="0 0 200 400" aria-hidden="true"><ellipse cx="100" cy="95" rx="48" ry="55" fill="#000"/><path d="M18 400 C18 250 60 188 100 188 C140 188 182 250 182 400 Z" fill="#000"/></svg>';
+    loadFirstUrl(urlsFor(['char/t01'], exts(C.charExt)), (url, img) => { fig.innerHTML = ''; fig.appendChild(img); });
+    const p = $('#post');
+    p.hidden = false;
+    ['#post-figure', '#post-line', '#post-title', '#post .btn'].forEach((s) => {
+      const el = $(s); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+    });
+  });
+  $('#post-close').addEventListener('click', () => { $('#post').hidden = true; });
 
   let endTimer = null;
   function stopEndBursts() { clearInterval(endTimer); endTimer = null; }
@@ -308,10 +525,10 @@
     cakeOn = false;
     clearSave();
     $('#ui').hidden = true;
-    $('#hud').hidden = true;
     $('#cake-scene').hidden = true;
     $('#title').hidden = true;
     hideChoices();
+    updateHud();
     $('#end-title').textContent = '¡Feliz cumpleaños, ' + NAME + '!';
     const msg = $('#end-msg');
     msg.innerHTML = '';
@@ -320,14 +537,14 @@
     $('#end').hidden = false;
     burst(180);
     stopEndBursts();
-    endTimer = setInterval(() => burst(50), 2600);
+    endTimer = setInterval(() => burst(40), 3000);
   }
 
   /* ============================================================
-     EFECTOS: destellos y confeti
+     EFECTOS: destellos, confeti y pétalos de rosa
      ============================================================ */
   const fx = $('#fx'), fc = fx.getContext('2d');
-  let fW = 0, fH = 0, sparks = [], confetti = [];
+  let fW = 0, fH = 0, sparks = [], confetti = [], petalsFx = [];
   function resizeFx() { fW = fx.width = innerWidth; fH = fx.height = innerHeight; }
   const newSpark = (init) => ({ x: rand(0, fW), y: init ? rand(0, fH) : fH + 10, r: rand(0.8, 2.4), vy: rand(0.15, 0.5), ph: rand(0, 6.28), a: rand(0.35, 0.9), pink: Math.random() < 0.3 });
   function initSparks() { sparks = []; for (let i = 0; i < 46; i++) sparks.push(newSpark(true)); }
@@ -337,6 +554,7 @@
       confetti.push({ x: rand(0, fW), y: rand(-40, -5), vx: rand(-1.5, 1.5), vy: rand(1.5, 4.5), rot: rand(0, 6.28), vr: rand(-0.2, 0.2), w: rand(6, 12), h: rand(4, 8), c: CONF_COLORS[Math.floor(Math.random() * CONF_COLORS.length)] });
     }
   }
+  const PETAL_COLORS = ['#c2185b', '#e8456f', '#ffffff', '#ffd6e0', '#a3123f'];
   function fxStep(t, dt) {
     const f = dt / 16.67;
     fc.clearRect(0, 0, fW, fH);
@@ -356,10 +574,23 @@
       if (p.y > fH + 30) { confetti.splice(i, 1); continue; }
       fc.save(); fc.translate(p.x, p.y); fc.rotate(p.rot); fc.fillStyle = p.c; fc.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); fc.restore();
     }
+    // pétalos de rosa cayendo en la tarta y en el final
+    if ((overlay === 'cake' || overlay === 'end') && petalsFx.length < 34 && Math.random() < 0.07 * f) {
+      petalsFx.push({ x: rand(0, fW), y: -20, vy: rand(0.6, 1.4), vx: rand(-0.3, 0.3), rot: rand(0, 6.28), vr: rand(-0.03, 0.03), s: rand(7, 12), ph: rand(0, 6.28), c: PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)] });
+    }
+    for (let i = petalsFx.length - 1; i >= 0; i--) {
+      const p = petalsFx[i];
+      p.y += p.vy * f; p.x += (p.vx + Math.sin(t * 0.002 + p.ph) * 0.6) * f; p.rot += p.vr * f;
+      if (p.y > fH + 30) { petalsFx.splice(i, 1); continue; }
+      fc.save(); fc.translate(p.x, p.y); fc.rotate(p.rot); fc.globalAlpha = 0.85;
+      fc.fillStyle = p.c; fc.beginPath(); fc.ellipse(0, 0, p.s * 0.55, p.s, 0, 0, 6.2832); fc.fill();
+      fc.restore();
+    }
   }
 
   /* ============================================================
-     LA TARTA
+     LA TARTA (igual que antes: velas interactivas con llamas que
+     reaccionan al ratón y botón de soplar)
      ============================================================ */
   const cv = $('#cake'), cc = cv.getContext('2d');
   let cW = 0, cH = 0, cDpr = 1, cScale = 1, offX = 0, offY = 0;
@@ -396,19 +627,22 @@
     candles.forEach((k, i) => { k.igniteAt = t0 + 500 + i * 230; });
   }
 
-  function startCake() {
+  function startCake(node) {
     overlay = 'cake';
     $('#ui').hidden = true;
     $('#end').hidden = true;
     $('#title').hidden = true;
     hideChoices();
+    updateHud();
     const sc = $('#cake-scene');
     sc.hidden = false; sc.classList.remove('fade');
     resizeCake(); makeCandles();
     blowing = false; finished = false; smoke = [];
     mouse.active = false; mouse.x = mouse.y = -999;
     cakeOn = true;
-    $('#cake-hint').classList.remove('gone');
+    const hint = $('#cake-hint');
+    hint.textContent = sub(((node && node.hint) || ['Acerca el cursor a las llamas… y cuando quieras, sopla.']).join('\n'));
+    hint.classList.remove('gone');
     const b = $('#blow');
     b.classList.remove('gone'); b.disabled = true;
     setTimeout(() => { if (cakeOn && !blowing) b.disabled = false; }, 500 + candles.length * 230 + 500);
@@ -505,7 +739,6 @@
   /* ----- Dibujo de la tarta ----- */
   function tier(c, cx, topY, w, h, dark, mid, frost) {
     const rx = w / 2, ry = w * 0.085;
-    // cuerpo
     const g = c.createLinearGradient(cx - rx, 0, cx + rx, 0);
     g.addColorStop(0, dark); g.addColorStop(0.35, mid); g.addColorStop(0.7, mid); g.addColorStop(1, dark);
     c.fillStyle = g;
@@ -517,15 +750,12 @@
     c.ellipse(cx, topY, rx, ry, 0, 0, Math.PI, true);
     c.closePath();
     c.fill();
-    // superficie
     const tg = c.createRadialGradient(cx, topY, 10, cx, topY, rx);
     tg.addColorStop(0, '#fffaf0'); tg.addColorStop(1, frost);
     c.fillStyle = tg;
     c.beginPath(); c.ellipse(cx, topY, rx, ry, 0, 0, Math.PI * 2); c.fill();
-    // borde de crema delantero
     c.strokeStyle = '#fff1e0'; c.lineWidth = 12; c.lineCap = 'round';
     c.beginPath(); c.ellipse(cx, topY, rx - 3, ry - 2, 0, 0.04 * Math.PI, 0.96 * Math.PI); c.stroke();
-    // gotas de crema
     c.fillStyle = '#fff1e0';
     const drips = Math.round(w / 34);
     for (let i = 0; i < drips; i++) {
@@ -549,14 +779,12 @@
 
   function drawCakeBody(c) {
     const cx = 400, FONT = '"Cinzel Decorative", Georgia, serif';
-    // plato
     const pg = c.createRadialGradient(cx, 480, 40, cx, 480, 345);
     pg.addColorStop(0, '#f8f3ff'); pg.addColorStop(1, '#a99ac9');
     c.fillStyle = pg; c.beginPath(); c.ellipse(cx, 482, 345, 52, 0, 0, Math.PI * 2); c.fill();
     c.fillStyle = 'rgba(40,20,70,.25)'; c.beginPath(); c.ellipse(cx, 478, 285, 40, 0, 0, Math.PI * 2); c.fill();
 
     tier(c, cx, 370, 480, 95, '#4d1731', '#8c3257', '#e9cdb8');
-    // frambuesas
     for (let i = 0; i < 11; i++) {
       const th = Math.PI * (0.05 + 0.9 * i / 10);
       const x = cx + 207 * Math.cos(th), y = 370 + 35 * Math.sin(th) + 1;
@@ -565,7 +793,6 @@
       if (i % 2 === 0) { c.fillStyle = '#3f9a5a'; c.beginPath(); c.ellipse(x + 8, y - 5, 6, 2.6, -0.6, 0, 6.2832); c.fill(); }
     }
     tier(c, cx, 282, 340, 88, '#a8456a', '#f08fae', '#f6d9d0');
-    // perlas en el borde superior
     for (let i = 0; i < 24; i++) {
       const th = Math.PI * (0.03 + 0.94 * i / 23);
       const x = cx + 152 * Math.cos(th), y = 282 + 25 * Math.sin(th);
@@ -573,7 +800,6 @@
       pgr.addColorStop(0, '#ffffff'); pgr.addColorStop(1, '#e8d9ea');
       c.fillStyle = pgr; c.beginPath(); c.arc(x, y, 4.2, 0, 6.2832); c.fill();
     }
-    // texto
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 3; c.shadowOffsetY = 1;
     c.fillStyle = '#fff3d6';
@@ -620,9 +846,9 @@
     c.save();
     c.globalAlpha = clamp(k.size * 1.4, 0, 1);
     const layers = [
-      { s: 1,    stops: [[0, 'rgba(255,190,80,.95)'],  [0.55, 'rgba(255,110,20,.85)'], [1, 'rgba(220,60,10,0)']] },
-      { s: 0.68, stops: [[0, 'rgba(255,245,170,1)'],   [0.6, 'rgba(255,205,70,.95)'],  [1, 'rgba(255,150,30,0)']] },
-      { s: 0.38, stops: [[0, 'rgba(255,255,255,1)'],   [1, 'rgba(255,250,200,0)']] }
+      { s: 1,    stops: [[0, 'rgba(255,190,80,.95)'], [0.55, 'rgba(255,110,20,.85)'], [1, 'rgba(220,60,10,0)']] },
+      { s: 0.68, stops: [[0, 'rgba(255,245,170,1)'],  [0.6, 'rgba(255,205,70,.95)'],  [1, 'rgba(255,150,30,0)']] },
+      { s: 0.38, stops: [[0, 'rgba(255,255,255,1)'],  [1, 'rgba(255,250,200,0)']] }
     ];
     layers.forEach((L) => {
       const tx = bx + (tipx - bx) * L.s, ty = by - (by - tipy) * L.s, mx = bx + (midx - bx) * L.s;
@@ -632,7 +858,6 @@
       flamePath(c, bx, by, Wd * L.s, H * L.s, tx, ty, mx);
       c.fill();
     });
-    // base azulada
     const bg = c.createRadialGradient(bx, by + 1, 0, bx, by + 1, Wd * 1.1);
     bg.addColorStop(0, 'rgba(80,130,255,.65)'); bg.addColorStop(1, 'rgba(80,130,255,0)');
     c.fillStyle = bg; c.beginPath(); c.arc(bx, by + 1, Wd * 1.1, 0, 6.2832); c.fill();
@@ -669,7 +894,6 @@
     drawCakeBody(c);
     candles.forEach((k) => drawCandle(c, k));
 
-    // oscuridad según velas encendidas
     let sum = 0;
     candles.forEach((k) => { if (k.lit) sum += k.size; });
     const lf = candles.length ? sum / candles.length : 0;
@@ -686,7 +910,6 @@
       if (!k.lit && k.ember > 0) drawEmber(c, k);
     });
 
-    // humo
     for (let i = smoke.length - 1; i >= 0; i--) {
       const p = smoke[i];
       p.x += p.vx + Math.sin(t * 0.004 + p.dr) * 0.25 * f;
@@ -700,16 +923,57 @@
       c.beginPath(); c.arc(p.x, p.y, p.size * 2, 0, 6.2832); c.fill();
     }
 
-    // ¿todas apagadas?
     if (blowing && !finished && t > lastOut + 1700 && candles.every((k) => !k.lit)) {
       finished = true;
-      $('#cake-scene').classList.add('fade');
-      setTimeout(() => { if (cakeOn) goto('fin3'); }, 950);
+      if (cakeReplay) {
+        setTimeout(() => { if (cakeOn) { cakeReplay = false; showEnd(); } }, 950);
+      } else {
+        $('#cake-scene').classList.add('fade');
+        setTimeout(() => { if (cakeOn) goto((STORY.cake && STORY.cake.after) || 'end'); }, 950);
+      }
     }
   }
 
+  /* ----- Guardar la tarta como imagen ----- */
+  function saveCakePng() {
+    try {
+      if (!candles.length) makeCandles();
+      const W = 1200, H = 900, cnv = document.createElement('canvas');
+      cnv.width = W; cnv.height = H;
+      const c = cnv.getContext('2d');
+      const g = c.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#1a0b2e'); g.addColorStop(1, '#4a1636');
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      const s = 1.4;
+      c.setTransform(s, 0, 0, s, (W - 800 * s) / 2, H * 0.52 - 350 * s);
+      const cs = candles.map((k) => Object.assign({}, k, { lit: true, size: 1, lean: 0, vel: 0, agit: 0, fl: 1, sway: 0 }));
+      drawCakeBody(c);
+      cs.forEach((k) => drawCandle(c, k));
+      c.globalCompositeOperation = 'lighter';
+      c.globalAlpha = 0.4;
+      cs.forEach((k) => drawGlow(c, k));
+      c.globalAlpha = 1;
+      c.globalCompositeOperation = 'source-over';
+      cs.forEach((k) => drawFlame(c, k, 0));
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = '#ffe7a8';
+      fitText(c, '¡Feliz cumpleaños, ' + NAME + '!', W - 160, 54, '"Cinzel Decorative", Georgia, serif');
+      c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 10;
+      c.fillText('¡Feliz cumpleaños, ' + NAME + '!', W / 2, 70);
+      cnv.toBlob((blob) => {
+        if (!blob) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'tarta-' + NAME.replace(/[^\wÁÉÍÓÚÜÑáéíóúüñ-]+/g, '_') + '.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      }, 'image/png');
+    } catch (e) { console.error(e); }
+  }
+
   /* ============================================================
-     BUCLE PRINCIPAL
+     BUCLE PRINCIPAL Y ARRANQUE
      ============================================================ */
   let last = performance.now();
   function frame(t) {
@@ -720,20 +984,21 @@
   }
   window.addEventListener('resize', () => { resizeFx(); if (cakeOn) resizeCake(); });
 
-  /* ============================================================
-     ARRANQUE
-     ============================================================ */
-  resizeFx(); initSparks();
-  setBg('titulo', ['#160a35', '#6a1750']);
+  resizeFx(); initSparks(); loadUi();
+  state.bg = 'b01';
+  setBg('b01');
   requestAnimationFrame(frame);
 
-  // Atajo para probar escenas:  ?ir=c3   ?ir=fin2   ?ir=cake
+  // Atajo para probar escenas:  ?ir=c3   ?ir=fin5   ?ir=cake
   const jump = qs.get('ir');
   if (jump && STORY[jump]) {
     state = freshState();
-    state.bg = 'salon-tarta'; state.bgc = ['#2a1020', '#7a2d4a'];
-    state.night = 5; state.clues = ['Llave de cristal', 'Caja de música', 'Máscara de plata', 'Fragmento de espejo', 'La última llave'];
+    state.bg = 'b14'; state.night = 5; state.pal = 'final';
+    state.clues = [1, 2, 3, 4, 5];
+    state.name = NAME;
     renderState();
+    overlay = 'game';
+    $('#title').hidden = true;
     goto(jump);
   }
 })();

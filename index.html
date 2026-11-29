@@ -4,19 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0d0720">
-  <title>Caraval · Una invitación</title>
+  <title>Caraval: Cinco Noches</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="game">
+  <div id="game" data-pal="0">
 
-    <!-- Fondos (dos capas para hacer fundido entre escenas) -->
+    <!-- Fondos (dos capas para el fundido) + ilustraciones CG -->
     <div id="bg0" class="layer"></div>
     <div id="bg1" class="layer"></div>
+    <div id="cg" class="layer"></div>
     <div id="bgdeco"></div>
+    <div id="tint"></div>
 
     <!-- Personajes -->
     <div id="chars">
@@ -25,24 +27,30 @@
     </div>
 
     <div id="vignette"></div>
+    <div id="flash"></div>
 
     <!-- Escena de la tarta -->
     <div id="cake-scene" hidden>
       <canvas id="cake"></canvas>
-      <p id="cake-hint">Acerca el cursor a las llamas… y cuando quieras, sopla.</p>
-      <button id="blow" class="btn" disabled>Soplar 🌬️</button>
+      <p id="cake-hint"></p>
+      <button id="blow" class="btn" disabled>Soplar las velas 🌬️</button>
     </div>
 
     <!-- HUD -->
     <div id="hud" hidden>
       <div id="night-label">Noche 1 de 5</div>
-      <div id="moons"></div>
-      <div id="clue-count">✦ 0/5</div>
+      <div id="petals" title="Pétalos"></div>
+      <div class="hud-right">
+        <button id="book-btn" title="Cuaderno de pistas">📖 <span id="book-count">0/5</span></button>
+        <button id="size-btn" title="Texto grande">Aa</button>
+      </div>
     </div>
-    <div id="toast"></div>
+    <div id="chapter"></div>
+    <div id="sfx"></div>
 
     <!-- Diálogo y opciones -->
     <div id="ui" hidden>
+      <button id="skip" hidden>Saltar escena ⏭</button>
       <div id="choices" hidden></div>
       <div id="dialog">
         <div id="speaker"></div>
@@ -51,16 +59,44 @@
       </div>
     </div>
 
+    <!-- Tarjeta de pista -->
+    <div id="clue-card" class="modal" hidden>
+      <div class="clue-card">
+        <p class="eyebrow" id="clue-num"></p>
+        <h3 id="clue-title"></h3>
+        <p id="clue-text"></p>
+        <button id="clue-ok" class="btn">Guardar en el cuaderno</button>
+      </div>
+    </div>
+
+    <!-- Cuaderno de pistas -->
+    <div id="notebook" class="modal" hidden>
+      <div class="book">
+        <h3>Cuaderno de pistas</h3>
+        <div id="book-pages"></div>
+        <button id="book-close" class="btn ghost">Cerrar</button>
+      </div>
+    </div>
+
+    <!-- Reloj de arena (sin pétalos) -->
+    <div id="hourglass" class="modal" hidden>
+      <div class="hourglass-card">
+        <h3>El reloj de arena se ha agotado</h3>
+        <p>Esta noche vuelve a empezar, con 3 pétalos nuevos.</p>
+        <button id="hourglass-ok" class="btn">Repetir la noche ↺</button>
+      </div>
+    </div>
+
     <!-- Pantalla de título -->
     <div id="title">
-      <p class="eyebrow">Una invitación muy especial</p>
+      <p class="eyebrow">Cinco noches para encontrar a la chica</p>
       <h1>Caraval</h1>
-      <p id="title-sub" class="sub"></p>
+      <p class="sub">Una historia de elecciones</p>
       <div class="title-buttons">
         <button id="btn-start" class="btn">Empezar el juego</button>
         <button id="btn-continue" class="btn ghost" hidden>Continuar</button>
       </div>
-      <p class="small">Haz clic o pulsa espacio para avanzar · Elige con cuidado</p>
+      <p class="small">Haz clic o pulsa espacio para avanzar · Elige lo que haría Scarlett</p>
     </div>
 
     <!-- Pantalla final -->
@@ -70,8 +106,21 @@
         <h2 id="end-title"></h2>
         <div id="end-msg"></div>
         <p id="end-sign"></p>
-        <button id="btn-again" class="btn ghost">Jugar otra vez</button>
+        <div class="end-buttons">
+          <button id="btn-blow-again" class="btn">Soplar las velas</button>
+          <button id="btn-save-cake" class="btn ghost">Guardar la tarta como imagen</button>
+          <button id="btn-post" class="btn ghost">Escena final ✉️</button>
+          <button id="btn-again" class="btn ghost">Volver a jugar</button>
+        </div>
       </div>
+    </div>
+
+    <!-- Escena post-créditos -->
+    <div id="post" hidden>
+      <div id="post-figure"></div>
+      <p id="post-line">Tella escribe otra carta…</p>
+      <h2 id="post-title">Caraval volverá…</h2>
+      <button id="post-close" class="btn ghost">Cerrar</button>
     </div>
 
     <button id="music" hidden title="Música">♪</button>
