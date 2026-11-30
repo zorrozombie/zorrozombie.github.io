@@ -14,6 +14,10 @@ html, body {
   font-family: 'Cormorant Garamond', Georgia, serif;
   overflow: hidden;
   -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+  touch-action: manipulation;
 }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
 input { font: inherit; }
@@ -21,7 +25,9 @@ input { font: inherit; }
 
 #game {
   position: fixed;
-  inset: 0;
+  left: 0; right: 0; top: 0;
+  height: 100vh;
+  height: 100dvh;   /* game.js lo ajusta al área visible cuando sale el teclado */
   overflow: hidden;
   overflow: clip;
   user-select: none;
@@ -113,7 +119,10 @@ input { font: inherit; }
 
 /* ---------- HUD ---------- */
 #hud {
-  position: absolute; top: 12px; left: 14px; right: 14px; z-index: 12;
+  position: absolute; z-index: 12;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  right: max(14px, env(safe-area-inset-right));
   display: flex; align-items: center; gap: 14px; pointer-events: none;
   font-family: 'Cinzel Decorative', serif; font-size: clamp(12px, 1.8vw, 16px);
   text-shadow: 0 2px 6px #000;
@@ -334,13 +343,13 @@ input { font: inherit; }
 #cake-scene.fade { opacity: 0; }
 #cake { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 #cake-hint {
-  position: absolute; top: 4%; left: 0; right: 0; padding: 0 16px; text-align: center;
+  position: absolute; top: max(4%, calc(env(safe-area-inset-top) + 12px)); left: 0; right: 0; padding: 0 16px; text-align: center;
   font-size: clamp(17px, 2.8vw, 28px); font-style: italic; color: var(--gold2);
   text-shadow: 0 2px 10px #000; pointer-events: none; white-space: pre-line; line-height: 1.35;
   transition: opacity .6s ease;
 }
 #cake-hint.gone, #blow.gone { opacity: 0; pointer-events: none; }
-#blow { position: absolute; bottom: max(5%, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 2; }
+#blow { position: absolute; bottom: max(5%, calc(env(safe-area-inset-bottom) + 16px)); left: 50%; transform: translateX(-50%); z-index: 2; }
 #blow:hover:not(:disabled) { transform: translateX(-50%) translateY(-2px) scale(1.03); }
 
 #music {
@@ -364,6 +373,51 @@ input { font: inherit; }
   #hud { gap: 8px; }
   #night-label { display: none; }
   #chapter { top: 20%; }
+  #dialog { min-height: 124px; }
+  .end-buttons .btn, .title-buttons .btn { width: 100%; }
+  .clue-card { min-height: 340px; padding: 28px 22px; }
+  .modal { padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+  #end, #title, #post { padding: max(20px, env(safe-area-inset-top)) 18px max(20px, env(safe-area-inset-bottom)); }
+}
+
+/* Ilustraciones CG 16:9 en pantallas verticales: se muestran enteras, no recortadas */
+@media (max-aspect-ratio: 1/1) {
+  #cg { background-size: contain; background-repeat: no-repeat; background-position: center 34%; }
+}
+
+/* Dedos: botones cómodos de pulsar (mínimo 44 px, como pide Apple) */
+@media (pointer: coarse) {
+  .hud-right button { height: 44px; min-width: 44px; }
+  .choice { min-height: 52px; }
+  .btn { min-height: 48px; }
+  #skip { min-height: 44px; padding: 8px 12px; }
+}
+
+/* iPhone en horizontal (poca altura): cuadro de texto compacto y opciones en 2 columnas */
+@media (max-height: 520px) and (orientation: landscape) {
+  #ui { gap: 6px; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  #dialog { min-height: 78px; padding: 16px 18px 10px; border-radius: 14px; }
+  #text { font-size: clamp(15px, 2.6vw, 20px); line-height: 1.3; }
+  #speaker { top: -14px; font-size: 12px; padding: 3px 14px; }
+  #choices { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .choice { width: calc(50% - 6px); min-height: 0; padding: 8px 12px; font-size: clamp(13px, 2.2vw, 16px); }
+  .char { height: 70%; width: min(30vw, 360px); }
+  #char-left { left: 2%; }
+  #char-right { right: 2%; }
+  #night-label { display: block; }
+  #chapter { top: 14%; font-size: clamp(18px, 4vw, 32px); }
+  .clue-card { min-height: 0; padding: 18px 22px; gap: 8px; }
+  .hourglass-card { padding: 18px 22px; gap: 10px; }
+  #end-title { font-size: 26px; }
+  .end-card { padding: 16px 22px; gap: 10px; }
+  #cake-hint { font-size: 14px; top: 3%; }
+  #blow { bottom: 3%; padding: 8px 24px; min-height: 0; }
+}
+
+/* iPhone con Dynamic Island / pantallas muy estrechas */
+@media (max-width: 380px) {
+  .choice { font-size: 16px; padding: 12px 14px; }
+  #text { font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .layer, .char, .choice, .end-card, .modal { transition: none; animation: none; }

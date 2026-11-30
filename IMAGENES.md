@@ -19,44 +19,47 @@ Extensiones que se prueban solas: fondos y CG `webp → jpg → png`; sprites e 
 
 ---
 
-## Lo que el juego usa de verdad: 70 imágenes (71 con el marco opcional)
+## Lo que el juego usa de verdad: 71 imágenes (+1 recomendada, +1 opcional)
 
 ### Fondos: 14 de 14
 
 | Archivo | Escena donde sale |
 |---|---|
-| `bg/b01` | Prólogo: terraza Dragna |
-| `bg/b02` | Prólogo: la barca (Julián: «Cálmate, Crimson») |
-| `bg/b03` | Prólogo: balcón de Rupert y firma del contrato |
+| `bg/b01` | Prólogo: terraza Dragna (cartas, castigo del gobernador) |
+| `bg/b02` | Prólogo: playa del Ojo (recuerdo), sueño de la abuela, barca e isla |
+| `bg/b03` | Prólogo: casa de las torretas, Jovan, Rupert y firma del contrato |
 | `bg/b04` | Noche 1: exterior de La Serpiente de Cristal |
-| `bg/b05` | Noche 1: habitación revuelta (y elección 1) |
+| `bg/b05` | Noche 1: habitación revuelta (y elección 1) · Noche 2: vuelta a la posada · Noche 4: cuarto con el conde |
 | `bg/b06` | Noche 2: Taberna de Cristal (y elección 2) |
 | `bg/b07` | Noche 2: calle de gofres y tiovivo de rosas |
-| `bg/b08` | Noche 2: tienda de cristal de tres pisos |
+| `bg/b08` | Noche 2: tienda de cristal y balanza · Noche 4: sombrerería |
 | `bg/b09` | Noche 3: carpa de Nigel (y elección 3) |
-| `bg/b10` | Noche 3: carpa de los besos (entrada y fallos) |
-| `bg/b11` | Noche 4: pasillos del Castillo Maldito |
-| `bg/b12` | Noche 5: balcón de estrellas |
+| `bg/b10` | Noche 3: patio de las carpas (carpa de los besos) |
+| `bg/b11` | Noche 4: pasillos del castillo · Noche 5: túneles (Legend y Julián) |
+| `bg/b12` | Noche 5: balcón de estrellas (y elección 5) |
 | `bg/b13` | Noche 5: calle al amanecer (tras el salto de fe) |
 | `bg/b14` | Final: sala de baile, **detrás de la tarta** |
 
 Si quieres generar menos: `b10` y `b13` se pueden sustituir con
 `alias: { b10: "bg/b09", b13: "cg/cg06" }` en `config.js`.
 
-### Ilustraciones CG: 7 de 8
+### Ilustraciones CG: 8 de 8 (+1 recomendada)
 
 | Archivo | Escena |
 |---|---|
-| `cg/cg01` | Prólogo: «Durante siete años, Scarlett escribió cartas…» |
-| `cg/cg02` | Prólogo: cruzan el agua con Julián |
-| `cg/cg03` | Noche 3: visión de Nigel |
-| `cg/cg04` | Noche 4: Julián herido (y elección 4) |
-| `cg/cg05` | Noche 5: Tella en el borde (y elección 5) |
-| `cg/cg06` | Noche 5: la sangre al amanecer |
-| `cg/cg07` | Final: reunión de todos (antes y después de la tarta) |
+| `cg/cg08` | **La tarta con las velas encendidas** (16:9). Deja libre la cinta/zona central para el nombre: lo escribe el código |
+| `cg/cg08_off` | **Recomendada:** la misma tarta con las velas apagadas y hilos de humo. Prompt: «Same image, but change only: all candle flames are out, thin smoke wisps rising from the wicks, scene slightly darker» |
+| `cg/cg01` | Prólogo: las cartas sin respuesta y el sobre dorado con las tres entradas |
+| `cg/cg02` | Prólogo: Scarlett despierta en la barca, en el mar rosa, con Julián |
+| `cg/cg03` | Noche 3: el humo de incienso de Nigel mientras Scarlett responde (tu CG de la visión de Nigel) |
+| `cg/cg04` | Noche 4: el gobernador hiere a Julián (y elección 4) |
+| `cg/cg05` | Noche 5: Tella en el borde del balcón (y elección 5) |
+| `cg/cg06` | Noche 5: Scarlett le da su sangre a Tella al amanecer |
+| `cg/cg07` | Final: reunión de todos, antes de la tarta |
 
-**No hace falta `CG08` (la tarta):** la tarta del final se dibuja por código, con velas
-interactivas, el nombre del jugador y la imagen descargable. No se usa ninguna imagen.
+**La tarta:** si existe `cg08`, el juego la usa (nombre escrito encima, fundido a `cg08_off`
+al soplar). Si no existe, dibuja una tarta por código con llamas que reaccionan al ratón.
+Cómo colocar el nombre y las velas: ver el README (`?ir=cake&debug=1`).
 
 ### Sprites de personajes: 44 de 49
 
@@ -64,8 +67,8 @@ interactivas, el nombre del jugador y la imagen descargable. No se usa ninguna i
 |---|---|---|
 | Scarlett (8) | `s01` neutral · `s02` asustada · `s03` decidida · `s04` llorando · `s05` sonrisa tímida · `s06` con nota · `s07` tendiendo la mano · `s08` mordiéndose el dedo | todo el juego |
 | Tella (6) | `t01` traviesa · `t02` exclamando · `t03` abrazando · `t04` asustada · `t05` llorando · `t06` incorporándose | prólogo, noche 5 |
-| Julián (6) | `j01` descarado · `j02` en guardia · `j03` herido · `j04` débil · `j06` guiño · `j07` de reojo | noches 1–4 |
-| Legend (4) | `l01` sonrisa afilada · `l02` de espaldas · `l04` fría · `l06` inclinando la cabeza | prólogo, noche 5 |
+| Julián (7) | `j01` descarado · `j02` en guardia · `j03` herido · `j04` débil · `j05` preocupado · `j06` guiño · `j07` de reojo | prólogo, noches 1–5 |
+| Legend (3) | `l01` sonrisa afilada · `l04` fría · `l06` inclinando la cabeza | noche 5, final |
 | Dante (3) | `d01` reverencia · `d02` sonrisa torcida · `d04` mano tendida | noche 1 |
 | Aiko (4) | `a01` enigmática · `a02` ofreciendo · `a03` azúcar · `a04` sujetando | noche 2 |
 | Nigel (3) | `n01` sentado · `n02` señalando · `n03` intenso | noche 3 |
@@ -75,8 +78,9 @@ interactivas, el nombre del jugador y la imagen descargable. No se usa ninguna i
 | Conde d'Arcy (1) | `c01` impasible | noche 4 |
 | Paloma (1) | `p01` recuerdo (sale translúcida) | prólogo |
 
-**No se usan (5), puedes ignorarlos:** `j05` Julián preocupado, `l03` Legend teatral,
+**No se usan (5), puedes ignorarlos:** `l02` Legend de espaldas, `l03` Legend teatral,
 `l05` Legend risa maliciosa, `d03` Dante serio, `c02` Conde negando.
+La abuela y las voces sin cuerpo (dependienta, cerrojo, reloj) no llevan sprite: salen como texto.
 (Tu pack decía 52 sprites, pero al sumar las poses de la lista salen 49.)
 
 ### Interfaz: 5 de 6 (+1 opcional)
@@ -93,7 +97,7 @@ interactivas, el nombre del jugador y la imagen descargable. No se usa ninguna i
 ### No hacen falta
 
 - Las **12 hojas de referencia** de personajes: solo servían para generar los sprites.
-- `CG08` (tarta), 5 sprites sobrantes y, salvo que lo actives, `U05`.
+- 5 sprites sobrantes y, salvo que lo actives, `U05`.
 
 ---
 

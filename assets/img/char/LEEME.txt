@@ -1,1 +1,1 @@
-Pon aqui las imagenes de esta carpeta (ver IMAGENES.md para los nombres exactos).
+Pon aquí las imágenes de esta carpeta (ver IMAGENES.md). Nombres en minúsculas.

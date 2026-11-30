@@ -1,15 +1,16 @@
 /* ============================================================
    CONFIGURACIÓN — aquí personalizas todo sin tocar el resto
+   (el README.md explica cada opción con detalle)
    ============================================================ */
 window.CONFIG = {
-  // El nombre lo escribe el jugador al firmar el contrato (prólogo).
-  // Aquí puedes dejar uno sugerido (opcional). También sirve ?nombre=Lucía en la URL.
-  nombre: "",
+  // Nombre que aparece ya escrito al firmar el contrato (prólogo).
+  // La persona puede cambiarlo. También sirve ?nombre=Otro en la URL.
+  nombre: "Estela",
 
-  // Quién felicita (firma del mensaje final).
-  de: "Tu nombre",
+  // Quién ha creado el juego (sale al final).
+  creadoPor: "Juan Cruz",
 
-  // Número de velas en la tarta (1 a 12).
+  // Número de velas de la tarta (1 a 12). Solo se usa en la tarta dibujada por código.
   edad: 5,
 
   // Pétalos de toda la partida.
@@ -17,8 +18,7 @@ window.CONFIG = {
 
   // Mensaje final (cada elemento es un párrafo).
   mensajeFinal: [
-    "Que este año te traiga aventuras, risas y una buena dosis de magia.",
-    "Gracias por jugar hasta el final. Y recuerda: los mejores deseos son los que se piden en voz baja."
+    "De parte de un novio que desea que tengas un muy feliz cumpleaños (aunque quizás me he pasado haciéndote esto aparte de todo el resto de cosas pero bueno)."
   ],
 
   // Carpeta de las imágenes. Si no puedes subirlas a GitHub, pon aquí la URL
@@ -44,5 +44,30 @@ window.CONFIG = {
   velocidad: 24,
 
   // Música de fondo opcional (ruta a un .mp3). Déjalo vacío para no usar música.
-  musica: ""
+  musica: "",
+
+  /* ----------------------------------------------------------
+     LA TARTA
+     Si existe la imagen  cg/cg08  (tarta con las velas encendidas),
+     el juego la usa. Si no existe, dibuja la tarta por código.
+     Recomendado además:  cg/cg08_off  (la misma tarta con las velas apagadas).
+     ---------------------------------------------------------- */
+  tarta: {
+    // "auto" = imagen si existe, si no código · "imagen" · "codigo"
+    modo: "auto",
+
+    // Dónde se escribe "¡Feliz cumpleaños, Estela!" sobre la imagen.
+    // x, y y ancho son porcentajes de la imagen (0-100). rotacion en grados.
+    nombre: { mostrar: true, x: 50, y: 56, ancho: 34, rotacion: 0, color: "#f7d98a" },
+
+    // Posición de cada mecha (porcentajes de la imagen). OPCIONAL:
+    // con esto se añade un brillo que parpadea y humo al soplar.
+    // Ejemplo: [{ x: 41, y: 38 }, { x: 46, y: 36 }, { x: 50, y: 35 }, { x: 54, y: 36 }, { x: 59, y: 38 }]
+    velas: [],
+
+    // En el móvil en vertical la imagen se amplía (1 = entera, 2 = más cerca)
+    // y "foco" es el punto horizontal de la imagen que queda centrado (0-100).
+    zoomMovil: 1.9,
+    foco: 50
+  }
 };

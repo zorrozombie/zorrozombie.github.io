@@ -14,18 +14,18 @@
 
    IMÁGENES (se buscan en assets/img/ ):
      fondos     bg/b01 … b14         (.webp/.jpg/.png)
-     CG         cg/cg01 … cg07       (.webp/.jpg/.png)
+     CG         cg/cg01 … cg08       (.webp/.jpg/.png)  (cg08 = tarta, aparte)
      sprites    char/s01, t02, j03…  (.png/.webp)
      interfaz   ui/u01 … u06         (.png/.webp)
    ============================================================ */
 
 window.ASSETS = {
   bg: {
-    b01: "Terraza Dragna", b02: "Mar y barca", b03: "Balcón de Rupert",
+    b01: "Terraza Dragna", b02: "Mar y barca (playa del Ojo y sueño)", b03: "Balcón de Rupert",
     b04: "La Serpiente de Cristal (exterior)", b05: "Habitación revuelta",
     b06: "Taberna de Cristal", b07: "Calle de gofres y tiovivo de rosas",
-    b08: "Tienda de cristal de tres pisos", b09: "Carpa de Nigel",
-    b10: "Carpa de los besos (exterior)", b11: "Pasillos del Castillo Maldito",
+    b08: "Tienda de cristal / sombrerería", b09: "Carpa de Nigel",
+    b10: "Patio de las carpas (carpa de los besos)", b11: "Pasillos y túneles del Castillo Maldito",
     b12: "Balcón de estrellas", b13: "Calle al amanecer", b14: "Sala de baile"
   },
   bgc: {
@@ -36,8 +36,8 @@ window.ASSETS = {
     b13: ["#5a2a3a", "#f2c46d"], b14: ["#2a1020", "#7a2d4a"]
   },
   cg: {
-    cg01: "La invitación", cg02: "En la barca", cg03: "Visión de Nigel",
-    cg04: "Julián herido", cg05: "Tella en el borde", cg06: "La sangre", cg07: "Reunión"
+    cg01: "Las cartas y la invitación", cg02: "En la barca", cg03: "El humo de Nigel",
+    cg04: "Julián herido", cg05: "Tella en el borde", cg06: "La sangre al amanecer", cg07: "Reunión"
   },
   ui: {
     u01: "Cuaderno de pistas", u02: "Tarjeta de pista", u03: "Pétalo lleno",
@@ -73,607 +73,1832 @@ window.NIGHTS = {
 };
 
 window.CLUES = [
-  { title: "Pista 1",                              text: "CON LEGEND FUE VISTA LA CHICA POR ÚLTIMA VEZ." },
-  { title: "Pista 2 · Los despojos de su partida", text: "El vestido y el cuaderno de Aiko." },
-  { title: "Pista 3",                              text: "La tercera te la habrás de ganar." },
-  { title: "Pista 4",                              text: "La cuarta te costará algo muy valioso." },
-  { title: "Pista 5 · Salto de fe",                text: "La quinta exigirá un salto de fe." }
+  { title: "Pista 1 · Con Legend",             text: "CON LEGEND FUE VISTA LA CHICA POR ÚLTIMA VEZ. Y entre los restos del cuarto de Tella, una estampa suya: la segunda pista del concurso." },
+  { title: "Pista 2 · El cuaderno de Aiko",    text: "El cuaderno de Aiko y el precio de la balanza: dos días de vida por un vestido." },
+  { title: "Pista 3 · Ganada con una verdad",  text: "«Sigue al chico del corazón negro.» Dos candidatos: el tatuaje de rosa negra de Dante… y el joven que espera junto a la carpa de los besos." },
+  { title: "Pista 4 · El precio",              text: "La cuarta te costará algo muy valioso. Su precio fue su promesa: Scarlett ha renunciado a su salida segura, el matrimonio con el conde." },
+  { title: "Pista 5 · Salto de fe",            text: "La quinta exigirá un salto de fe." }
 ];
 
 window.STORY = {
 
-  /* ============================ PRÓLOGO ============================ */
   p1: {
-    bg: "b01", cg: "cg01", left: null, right: null, pal: "0",
-    text: "Durante siete años, Scarlett escribió cartas que nunca tuvieron respuesta. Hasta esta noche.",
+    bg: "b01",
+    cg: null,
+    pal: "0",
+    left: null,
+    right: null,
+    who: null,
+    text: "En la isla de Trisda el aire huele a pescado y a ron. Aquí manda un solo hombre: el gobernador Marcello Dragna, padre de dos hijas a las que casi nunca deja salir de la hacienda.",
     next: "p2"
   },
   p2: {
-    cg: null, left: "s01", right: "t02", who: "Tella",
-    text: "¡Scar, ha llegado! Tres entradas para Caraval. ¡Madre del amor hermoso!",
+    left: "s01",
+    who: null,
+    text: "Scarlett, la mayor, ve sus emociones como colores. Cuando tiene miedo, el mundo se le vuelve gris.",
     next: "p3"
   },
   p3: {
-    who: "Scarlett", left: "s01", right: "t02",
-    text: "En dos semanas me caso con un hombre al que no conozco. No puedo ir.",
+    right: "p01",
+    who: null,
+    text: "Hace siete años, su madre, Paloma, desapareció sin una nota ni una despedida. Solo le dejó unos pendientes de cristal rojo, las «piedras de escarlata».",
     next: "p4"
   },
   p4: {
-    who: "Tella", left: "p01", right: "t01",
-    text: "Ya, pero Padre tampoco puede encerrarnos si estamos en el mar. Piensa en mamá. Piensa en todo lo que perdimos aquí.",
+    right: null,
+    who: null,
+    text: "Desde aquel día el gobernador se volvió cruel, y la abuela empezó a contarles cuentos para dormir: los de Caraval, un espectáculo que viaja por el mundo, dirigido por el misterioso Legend, donde la magia parece de verdad.",
     next: "p5"
   },
   p5: {
-    who: null, left: "s01", right: "g02",
-    text: "Sale el Gobernador Dragna por la puerta. Silencio. Tella sonríe como si nada.",
+    cg: "cg01",
+    left: null,
+    who: null,
+    text: "Scarlett se agarró a esos cuentos. Con nueve años escribió a Legend para pedirle que visitara Trisda y diera a Tella un cumpleaños feliz. Después siguió escribiéndole cada año, porque soñaba con escapar. Nunca recibió respuesta.",
     next: "p6"
   },
   p6: {
-    bg: "b02", cg: "cg02", left: null, right: null,
-    text: "Scarlett cambió de idea esa misma noche. Cruzaron el agua con Julián, un marinero que sonreía demasiado.",
+    who: null,
+    text: "Cartas sucesivas, cada vez más cortas, firmadas «Esperanzada en extremo». La última dice que se casa y que no hace falta que venga.",
     next: "p7"
   },
   p7: {
-    cg: null, left: "s01", right: "j01", who: "Julián",
-    text: "Cálmate, Crimson. Solo es un viaje.",
+    who: null,
+    text: "Y entonces, siete años después, Legend contestó.",
     next: "p8"
   },
   p8: {
-    bg: "b03", left: null, right: null, who: null, sfx: "una puerta se abre sola",
-    text: "Los farolillos de colores del puerto de Caraval se encienden. Una puerta se abre sola.",
-    next: "p8b"
-  },
-  p8b: {
-    right: "r01", who: "Rupert",
-    text: "¡Bienvenidos, bienvenidos a Caraval! Aquí hay un misterio que resolver. Un solo premio, una sola noche de gloria.",
+    who: null,
+    sfx: "campanillas",
+    text: "Primer plano de un sobre con bordes dorados. Dentro, tres entradas que brillan al acercarlas a un farol.",
     next: "p9"
   },
   p9: {
-    right: "r02", who: "Rupert", input: true,
-    text: "Primero, el contrato. Un pinchacito y tu nombre, nada más. ¿Cómo te llamas?",
+    bg: "b01",
+    cg: null,
+    left: "s06",
+    who: "Scarlett",
+    text: "(en voz baja, temblando) Una a nombre de Tella, otra a mi nombre… y una tercera sin nombre. Dice que es para mi prometido, por si quiero llevarlo conmigo.",
     next: "p10"
   },
   p10: {
-    right: "r02", who: "Rupert", flash: "gold",
-    text: "Encantado, {n}. Una gota en el papel... y el mundo se vuelve más luminoso. ¿Sientes ese sabor? Tarta de chocolate empapada en vino.",
+    who: null,
+    text: "Scarlett está prometida a un conde al que nunca ha visto. Su padre ha tachado su nombre y hasta el sello de sus cartas.",
     next: "p11"
   },
   p11: {
-    right: "l02", who: null, flash: "red", sfx: "estruendo",
-    text: "Estalla un estruendo. En lo alto, la silueta de Legend. Se oye el grito de Tella.",
+    who: null,
+    text: "Solo sabe que es amable por escrito y que promete llevarse también a Tella a la capital, lejos del gobernador. Ese matrimonio es su única salida.",
     next: "p12"
   },
   p12: {
-    right: null, who: "Cartel de luces",
-    text: "TIENES CINCO NOCHES PARA ENCONTRAR A LA CHICA. ALGUNAS PISTAS TE HARÁN DUDAR DE TU CORDURA.",
+    left: "s01",
+    right: "t02",
+    who: null,
+    text: "Tella entra corriendo desde las bodegas, con Julián, un marinero de acento del sur, detrás de ella.",
     next: "p13"
   },
   p13: {
-    left: "s02", who: "Scarlett",
-    text: "Si no la encuentro, desaparecerá como mamá. Tengo que jugar.",
+    who: "Tella",
+    text: "(le arrebata una entrada) ¡Madre del amor hermoso! ¡Ha contestado!",
     next: "p14"
   },
   p14: {
-    right: "r01", who: "Rupert",
-    text: "Y recuerda: «solo es un juego…»",
+    left: "s03",
+    who: "Scarlett",
+    text: "Chisss. Y tú, ¿qué hacías con él ahí abajo?",
+    next: "p15"
+  },
+  p15: {
+    right: "t01",
+    who: "Tella",
+    text: "(con una sonrisa que no llega a los ojos) Buscar la manera de salir de esta isla. Mira la fecha: las puertas de Caraval se cierran a medianoche del día trece. La isla de Legend está a dos días de viaje. Tenemos que salir mañana.",
+    next: "p16"
+  },
+  p16: {
+    left: "s02",
+    who: "Scarlett",
+    text: "Tella, mi boda es el día veinte. Si nos pillan, padre…",
+    next: "p17"
+  },
+  p17: {
+    right: "j01",
+    who: "Julián",
+    text: "(saliendo de detrás de unos barriles) Mi barco, El Beso Dorado, zarpa mañana al amanecer. Os llevo, aunque todo tiene un precio.",
+    next: "p18"
+  },
+  p18: {
+    right: "g01",
+    who: null,
+    sfx: "botas pesadas",
+    text: "Se oyen botas pesadas bajando. Tres pares. Entra el gobernador Dragna con tres guardias.",
+    next: "p19"
+  },
+  p19: {
+    who: "Gobernador",
+    text: "Qué sorpresa encontrar a mis hijas en la bodega con un marinero. (se quita los guantes color ciruela) Una de ellas se ha dejado catar. Quiero saber cuál.",
+    next: "p20"
+  },
+  p20: {
+    who: null,
+    text: "Silencio. Cada vez que una hermana desobedece, el gobernador castiga a la otra. Por eso Scarlett y Tella se acusan la una a la otra para protegerse.",
+    next: "p21"
+  },
+  p21: {
+    right: "t04",
+    who: null,
+    flash: "red",
+    sfx: "golpe seco",
+    text: "Julián, que no entiende el juego, señala a Scarlett. El gobernador golpea a Tella dos veces, con sus anillos, delante de ella.",
+    next: "p22"
+  },
+  p22: {
+    right: "g01",
+    who: "Gobernador",
+    text: "(a Scarlett, entregándole una carta recortada del conde) La boda será el día veinte. Si algo se interpone, será algo más que el rostro de tu hermana lo que sangre.",
+    next: "p23"
+  },
+  p23: {
+    right: "t04",
+    who: null,
+    text: "Sale con los guardias. Tella se queda en el suelo, con la mejilla roja. Ríe bajito. Es lo que hace cuando más miedo tiene.",
+    next: "p24"
+  },
+  p24: {
+    right: "t05",
+    who: "Tella",
+    text: "Yo no vuelvo a esta casa, Scar. Prefiero morir ahí fuera que vivir encerrada.",
+    next: "p25"
+  },
+  p25: {
+    left: "s04",
+    who: "Scarlett",
+    text: "Dos años atrás intentamos huir. Padre me dejó con vida, pero castigó a quien nos ayudó. No voy a arriesgarte de nuevo. Mi boda nos salvará a las dos.",
+    next: "p26"
+  },
+  p26: {
+    right: "j01",
+    who: "Julián",
+    text: "(en voz baja) Cambio mi oferta, os saco gratis. Zarpo al amanecer.",
+    next: "p27"
+  },
+  p27: {
+    left: "s06",
+    right: "t01",
+    who: null,
+    text: "Julián sube las escaleras. Tella lo mira marcharse. Scarlett aprieta las entradas contra el pecho.",
+    next: "p28"
+  },
+  p28: {
+    right: null,
+    who: null,
+    text: "Esa noche, Scarlett escribió una nota en la torre de los curas, donde las hermanas dejan mensajes. No la firmó. Solo dibujó un corazón.",
+    next: "p29"
+  },
+  p29: {
+    who: "Nota",
+    text: "Ven a la playa del Ojo, una hora después de la medianoche. Es importante.",
+    next: "p30"
+  },
+  p30: {
+    bg: "b02",
+    left: "s01",
+    right: null,
+    who: null,
+    flash: "blue",
+    text: "Recuerdo. Una playa de arena negra, la playa del Ojo. Scarlett espera a Julián con las entradas en la mano.",
+    next: "p31"
+  },
+  p31: {
+    who: null,
+    text: "Los guardias le dijeron de niña que la arena era negra porque eran los huesos quemados de unos piratas. Scarlett aprendió que era mentira, pero nunca dejó de sentir el escalofrío.",
+    next: "p32"
+  },
+  p32: {
+    right: "j01",
+    who: null,
+    text: "Esta noche, sin embargo, ha venido a negociar.",
+    next: "p33"
+  },
+  p33: {
+    left: "s03",
+    who: "Scarlett",
+    text: "Quédate con las tres entradas. Úsalas o véndelas. Pero zarpa sin Tella.",
+    next: "p34"
+  },
+  p34: {
+    who: "Julián",
+    text: "Qué casualidad. Tu hermana me ofreció lo mismo hace un rato: que me las quedara… y que me fuera contigo.",
+    next: "p35"
+  },
+  p35: {
+    left: "s02",
+    right: "t05",
+    who: null,
+    flash: "bw",
+    text: "Scarlett se gira. Tella está detrás, envuelta en una capa. Julián le tapa la cara a Scarlett con un paño empapado. Todo da vueltas.",
+    next: "p36"
+  },
+  p36: {
+    who: "Tella",
+    text: "(acariciándole la mejilla) Perdóname, hermana. En la vida hay más que mantenerse a salvo.",
+    next: "p37"
+  },
+  p37: {
+    left: null,
+    right: null,
+    who: null,
+    flash: "blue",
+    text: "Scarlett perdió el sentido. Y soñó con la voz de su abuela.",
+    next: "p38"
+  },
+  p38: {
+    who: null,
+    text: "Sueño. Dos niñas en una cama de cristal; una anciana con perlas negras en el brazo.",
+    next: "p39"
+  },
+  p39: {
+    who: "Abuela",
+    text: "Legend nació en una familia de actores sin talento. Se enamoró de una joven cuyo padre jamás le permitiría casarse con un pobre.",
+    next: "p40"
+  },
+  p40: {
+    who: "Abuela",
+    text: "Para hacerse famoso, buscó a una mujer que entendía de hechizos y le pidió un deseo imposible: que sus espectáculos fueran legendarios.",
+    next: "p41"
+  },
+  p41: {
+    who: "Tella niña",
+    text: "¿Y se lo concedió?",
+    next: "p42"
+  },
+  p42: {
+    who: "Abuela",
+    text: "Sí, pero con un precio. Cuanto más actuara, más se convertiría en los papeles que interpretaba. Y no pudo tener la fama y el amor a la vez. Por eso nadie sabe cuál es su verdadero nombre. Recordad, niñas: todo deseo cobra su peso.",
+    next: "p43"
+  },
+  p43: {
+    who: null,
+    text: "El sueño se disuelve. Se oye chapotear.",
+    next: "p44"
+  },
+  p44: {
+    cg: "cg02",
+    who: null,
+    text: "Scarlett despertó con el cuerpo meciéndose. Estaba en una barca diminuta, en mitad de un mar de color rosa.",
+    next: "p45"
+  },
+  p45: {
+    who: "Scarlett",
+    sfx: "una bofetada",
+    text: "(abofeteando a Julián) ¡Canalla! ¿Dónde está mi hermana?",
+    next: "p46"
+  },
+  p46: {
+    who: null,
+    text: "Julián se lleva la mano a la mejilla roja. No devuelve el golpe.",
+    next: "p47"
+  },
+  p47: {
+    who: "Julián",
+    text: "Jamás he pegado a una mujer. Relájate, Crimson.",
+    next: "p48"
+  },
+  p48: {
+    who: "Scarlett",
+    text: "Me llamo Scarlett.",
+    next: "p49"
+  },
+  p49: {
+    who: "Julián",
+    text: "(con media sonrisa) Viene a ser lo mismo. Escarlata, carmesí… dos formas de nombrar el rojo.",
+    next: "p50"
+  },
+  p50: {
+    who: null,
+    text: "Desde ese momento, Julián la llamaría Crimson, como un apodo que ella fingía no soportar.",
+    next: "p51"
+  },
+  p51: {
+    who: "Julián",
+    text: "Tu hermana ya está en la isla. En esta barca solo caben dos. Y antes de que estalles: Tella dejó tu cuarto patas arriba y una nota de rescate, para que tu padre crea que os han secuestrado y tarde en descubrir la verdad.",
+    next: "p52"
+  },
+  p52: {
+    who: "Scarlett",
+    text: "(contando días) Hoy es día trece. La boda es el veinte. Solo puedo quedarme hasta el primer anochecer. Encuentro a Tella y volvemos.",
+    next: "p53"
+  },
+  p53: {
+    who: "Julián",
+    text: "(llevándose la mano al corazón) Por mi honor.",
+    next: "p54"
+  },
+  p54: {
+    who: null,
+    text: "Sobre el horizonte, entre nubes de bronce, aparece una isla de montañas verdes y una cascada azul iridiscente.",
+    next: "p55"
+  },
+  p55: {
+    who: null,
+    text: "La isla de los Sueños. El hogar privado de Legend. Scarlett jamás había visto colores tan vivos. Ni tampoco tanto frío.",
+    next: "p56"
+  },
+  p56: {
+    cg: null,
+    left: "s02",
+    right: "j01",
+    who: null,
+    text: "La barca se hunde. Scarlett y Julián nadan hasta una playa de nieve intacta. Julián rasga el vestido empapado para que ella pueda moverse. Scarlett busca huellas de Tella y no las encuentra.",
+    next: "p57"
+  },
+  p57: {
+    who: "Scarlett",
+    text: "No hay ni una pisada. Tella no ha pasado por aquí.",
+    next: "p58"
+  },
+  p58: {
+    who: null,
+    text: "Una tienda de relojes abandonada, con chimenea encendida. Sobre la mesa: ropa seca, rosas rojas y una nota de bordes dorados.",
+    next: "p59"
+  },
+  p59: {
+    who: "Nota de Legend",
+    text: "Cuánto me complace que consiguiera llegar. — Legend",
+    next: "p60"
+  },
+  p60: {
+    left: "s01",
+    who: null,
+    flash: "red",
+    text: "El vestido beige que Scarlett se pone se transforma solo en un vestido guinda, ajustado.",
+    next: "p61"
+  },
+  p61: {
+    right: "j07",
+    who: "Julián",
+    text: "(guardándose un reloj de bolsillo) Haz lo que quieras, Crimson, pero ten cuidado en quién confías. Aquí casi nadie es lo que parece.",
+    next: "p62"
+  },
+  p62: {
+    bg: "b03",
+    right: "jo1",
+    who: null,
+    text: "Anochece. En la verja de la casa de las torretas, una chica de piel oscura llega en monociclo. Los faroles se encienden, dorados y azules.",
+    next: "p63"
+  },
+  p63: {
+    who: "Jovan",
+    text: "¡Bienvenidos! Llegáis justo a tiempo. Tengo que ver vuestras entradas.",
+    next: "p64"
+  },
+  p64: {
+    left: "s02",
+    who: "Scarlett",
+    text: "(por lo bajo) Las entradas… las llevaba Julián.",
+    next: "p65"
+  },
+  p65: {
+    right: "j01",
+    who: "Julián",
+    text: "(rodeándola con el brazo) No te preocupes, amor. Sígueme el juego. (a Jovan, enseñando dos entradas arrugadas) Mi prometida, la señorita Dragna, invitada especial del maestro Legend.",
+    next: "p66"
+  },
+  p66: {
+    right: "jo1",
+    who: null,
+    text: "Una de las entradas no lleva nombre. Scarlett la creía del conde. Julián la ha usado como pasaporte propio y se ha inventado un compromiso que ella detesta: otra mentira en una isla llena de ellas.",
+    next: "p67"
+  },
+  p67: {
+    who: "Jovan",
+    text: "(sonriendo) ¡Los invitados especiales de Legend! Antes de dejaros pasar, tengo que decir el discurso. Legend quiere que se oiga dos veces.",
+    next: "p68"
+  },
+  p68: {
+    right: "jo2",
+    who: null,
+    text: "Jovan pedalea cada vez más rápido.",
+    next: "p69"
+  },
+  p69: {
+    who: "Jovan",
+    text: "¡Bienvenidos, bienvenidos a Caraval! Aquí vais a vivir más maravillas que en toda una vida. Pero no lo olvidéis: es una representación, no la realidad. Los sueños pueden tornarse pesadillas cuando la gente no quiere despertar.",
+    next: "p70"
+  },
+  p70: {
+    who: null,
+    text: "La verja se abre. Dos caminos: uno de cera plateada, a la izquierda, para los participantes; otro de farolillos naranjas, a la derecha, para los espectadores.",
+    next: "p71"
+  },
+  p71: {
+    right: "j01",
+    who: "Julián",
+    text: "No me digas que piensas mirar desde la barrera.",
+    next: "p72"
+  },
+  p72: {
+    left: "s03",
+    who: "Scarlett",
+    text: "(tras un instante) Por supuesto que no.",
+    next: "p73"
+  },
+  p73: {
+    left: "s01",
+    right: "r01",
+    who: null,
+    text: "Cambio de plano: las cortinas del balcón se abren solas. Dentro, un niño con sombrero de copa espera junto a una mesa con dos pergaminos.",
+    next: "p74"
+  },
+  p74: {
+    who: "Rupert",
+    text: "Podéis llamarme Rupert. Antes de empezar, repaso las reglas.",
+    next: "p75"
+  },
+  p75: {
+    who: "Scarlett",
+    text: "Eso ya nos lo han dicho en la entrada.",
+    next: "p76"
+  },
+  p76: {
+    who: "Rupert",
+    text: "(repitiendo el discurso de Jovan palabra por palabra) Legend quiere que se oiga dos veces.",
+    next: "p77"
+  },
+  p77: {
+    who: null,
+    text: "Rupert explica por fin qué es Caraval: cada año, Legend monta un misterio. Los invitados, que viajan desde todos los rincones, lo resuelven a lo largo de cinco noches. Solo hay un premio: un deseo. Muy pocos lo ganan y muchos lo buscan.",
+    next: "p78"
+  },
+  p78: {
+    right: "r02",
+    who: "Rupert",
+    text: "Se reciben pistas por el camino. Y todos firman un contrato, con una gota de sangre al final.",
+    next: "p79"
+  },
+  p79: {
+    left: "s02",
+    who: "Scarlett",
+    text: "¿Sangre? ¿Para qué?",
+    next: "p80"
+  },
+  p80: {
+    who: "Rupert",
+    text: "(con voz aburrida) El contrato confirma que habéis oído las normas dos veces y que ni Caraval ni el maestro Legend se hacen responsables de accidentes, demencia o muerte.",
+    next: "p81"
+  },
+  p81: {
+    who: "Scarlett",
+    text: "Pero habéis dicho que nada es real.",
+    next: "p82"
+  },
+  p82: {
+    who: "Rupert",
+    text: "A veces la gente confunde la fantasía con la realidad. Rara vez pasa. Si os preocupa, podéis quedaros como simples espectadores.",
+    next: "p83"
+  },
+  p83: {
+    left: "s01",
+    who: null,
+    text: "Julián se pincha el dedo sin pensarlo. Scarlett duda. Piensa en Tella. Piensa en su boda y en la fecha de vuelta.",
+    next: "nombre"
+  },
+  nombre: {
+    who: "Rupert",
+    input: true,
+    text: "(mirando de pronto a la cámara) Y tú, que miras por encima de su hombro. En Caraval hasta el que observa deja constancia. ¿Cómo te llamas?",
+    next: "p85"
+  },
+  p85: {
+    who: "Rupert",
+    flash: "gold",
+    text: "Encantado, {n}. El nombre aparece en el pergamino con tinta plateada. Tú aconsejarás a la señorita Dragna esta noche. Una gota para cada uno.",
+    next: "p86"
+  },
+  p86: {
+    who: null,
+    flash: "gold",
+    text: "Rupert pincha el dedo de Scarlett. Apaga todas las luces durante un instante. Cuando regresan, el mundo es más brillante. Scarlett saborea el rojo de las cortinas: tarta de chocolate empapada en vino.",
+    next: "p87"
+  },
+  p87: {
+    who: null,
+    text: "Es el primer sorbito de magia de Caraval. Un sabor que no sabe a vino ni a chocolate, sino a pura euforia, y que nadie sabe de dónde viene.",
+    next: "p88"
+  },
+  p88: {
+    who: "Rupert",
+    text: "El concurso empieza oficialmente mañana al atardecer y termina el día diecinueve al amanecer. Os doy una tarjeta a cada uno, con el nombre de vuestra posada: La Serpiente de Cristal.",
+    next: "p89"
+  },
+  p89: {
+    who: "Rupert",
+    text: "Allí hallaréis vuestra primera pista, pero solo si os registráis antes del alba. Recordad: no dejéis que vuestros ojos o vuestros sentimientos os engañen.",
+    next: "p90"
+  },
+  p90: {
+    left: "s02",
+    right: null,
+    who: null,
+    sfx: "un aleteo",
+    text: "Rupert se sube a la barandilla y salta. Scarlett grita. Su frac se convierte en alas grises y planea sobre la ciudad.",
+    next: "p91"
+  },
+  p91: {
+    right: "j01",
+    who: "Julián",
+    text: "Tranquila. Es solo una salida teatral.",
+    next: "p92"
+  },
+  p92: {
+    who: null,
+    text: "Scarlett aprendió así una norma que aún no entendía: en Caraval, todo puede ser verdad o mentira, y quien juega tiene que decidir en qué creer.",
     next: "n1a"
   },
-
-  /* ============================ NOCHE 1 ============================ */
   n1a: {
-    bg: "b04", cg: null, night: 1, start: true, left: "s01", right: "jo1", who: "Jovan",
-    text: "¡Hola, viajeros! Soy Jo, de la organización. La Serpiente de Cristal está al final de esta calle.",
-    next: "n1a2"
+    bg: "b04",
+    night: 1,
+    start: true,
+    left: "s01",
+    right: "j01",
+    who: null,
+    text: "En Caraval las puertas se cierran al alba y no se abren hasta el ocaso. Un toque de queda al revés, para que de día nadie descubra los trucos. Scarlett y Julián han llegado en una barca de media luna, con los faroles de los canales apagándose sobre sus cabezas.",
+    next: "n12"
   },
-  n1a2: {
-    right: "jo2", who: "Jovan",
-    text: "¡Por aquí, rápido! Antes de que amanezca.",
-    next: "n1b"
+  n12: {
+    right: null,
+    who: null,
+    text: "Julián empuja a Scarlett dentro de La Serpiente. La puerta se cierra de golpe, con él todavía fuera.",
+    next: "n13"
   },
-  n1b: {
-    right: "j01", who: "Julián",
-    text: "Nos dieron una sola tarjeta: La Serpiente de Cristal. Si no llegamos antes del amanecer, no hay habitación, ni pista.",
-    next: "n1c"
+  n13: {
+    who: "Scarlett",
+    text: "(a la puerta, que tiene un cerrojo vivo en forma de serpiente) Ábrele. Está ahí fuera.",
+    next: "n14"
   },
-  n1c: {
-    bg: "b05", left: "s01", right: null, who: null, flash: "red",
-    text: "Llegan a la habitación de Scarlett. La puerta está abierta: un grupo de participantes revuelve las pertenencias de Tella.",
-    next: "n1d"
+  n14: {
+    who: null,
+    sfx: "campanas",
+    text: "Las campanas anuncian el alba. Scarlett jamás se ha atrevido a gritar a nadie, pero esta vez lo hace.",
+    next: "n15"
   },
-  n1d: {
+  n15: {
+    left: "s03",
+    who: "Scarlett",
+    text: "Soy Scarlett Dragna, invitada especial de Legend de Caraval. ¡Y él es mi prometido!",
+    next: "n16"
+  },
+  n16: {
+    right: "j01",
+    who: null,
+    text: "El cerrojo se desliza. Julián entra tambaleándose, sin aliento.",
+    next: "n17"
+  },
+  n17: {
+    right: "j06",
+    who: "Julián",
+    text: "(en un susurro, rozándole el oído) Mi pequeña mentirosa. Gracias.",
+    next: "n18"
+  },
+  n18: {
+    left: "s01",
+    right: null,
+    who: null,
+    text: "La posada reparte las llaves como si ella y Julián fueran pareja: la habitación ocho y la nueve, unidas por una puerta oculta. Scarlett se niega a dormir allí.",
+    next: "n19"
+  },
+  n19: {
+    left: "s06",
+    who: null,
+    text: "En la cama aparece un sobre con su nombre: la primera pista. Dentro hay una llave con el número cinco y un papel atado: Donatella Dragna.",
+    next: "n110"
+  },
+  n110: {
+    left: "s02",
+    who: null,
+    sfx: "golpes tras la puerta",
+    text: "Scarlett corre hasta la puerta cinco. Dentro, golpes y la voz sofocada de Tella.",
+    next: "n111"
+  },
+  n111: {
+    who: "Tella (desde dentro)",
+    text: "¡Scar, no entres! Si abres esa puerta, no volveré a hablarte en la vida.",
+    next: "n112"
+  },
+  n112: {
+    who: "Voz desconocida",
+    text: "(de hombre, joven) Ya has oído a tu hermana.",
+    next: "n113"
+  },
+  n113: {
+    left: "s04",
+    who: null,
+    text: "Scarlett se retira, dolida y aliviada a la vez. Se queda dormida en el suelo del pasillo.",
+    next: "n114"
+  },
+  n114: {
+    left: "s01",
+    right: "d01",
+    who: null,
+    text: "Una luz de lámpara. Un joven vestido de negro, con tatuajes que le suben por los brazos y una rosa negra en el dorso de la mano, la despierta con suavidad.",
+    next: "n115"
+  },
+  n115: {
+    who: "Dante",
+    text: "No tienes por qué dormir aquí. Yo estoy en la once. Quédate con mi cama, yo dormiré con mi hermana. Si luego quieres cenar, me encontrarás en la Taberna de Cristal.",
+    next: "n116"
+  },
+  n116: {
+    right: null,
+    who: null,
+    flash: "white",
+    text: "Scarlett duerme todo el día en su cuarto. Al despertar, a punto de caer la noche, nota que su vestido ha cambiado solo: blanco, con cintas rojas.",
+    next: "n117"
+  },
+  n117: {
+    bg: "b05",
+    left: "s02",
+    who: null,
+    flash: "red",
+    text: "Scarlett pasa junto a la habitación cinco. La puerta está entreabierta, con luz verde. Dentro todo está revuelto: plumas, la cama rota, el armario destrozado. Varios participantes buscan «pistas» entre las cosas de Tella.",
+    next: "n118"
+  },
+  n118: {
     who: "Participante",
-    text: "¡Mira, es otra pista!",
-    next: "n1e"
+    text: "(mostrando una llave de cristal verde) ¡Mira, es otra pista!",
+    next: "n119"
   },
-  n1e: {
-    left: "s03", who: "Scarlett",
-    text: "¡Eso no son pistas! Son las cosas de mi hermana.",
-    next: "n1f"
+  n119: {
+    left: "s03",
+    who: "Scarlett",
+    text: "¡No son pistas! Son las cosas de mi hermana.",
+    next: "n120"
   },
-  n1f: {
-    left: "s01", right: "d01", who: "Dante",
-    text: "Perdona el escándalo, señorita. Mi hermana y yo estamos en la habitación de al lado.",
-    next: "n1g"
+  n120: {
+    who: null,
+    sfx: "pasos que se alejan",
+    text: "Un hombre con bombín marrón recoge del suelo unos pendientes de cristal rojo y sale corriendo. Son las piedras de escarlata de su madre.",
+    next: "n121"
   },
-  n1g: {
-    right: "d04", who: "Dante",
-    text: "Si quieres, tengo sitio, y yo sé algo que tú no.",
-    next: "n1h"
-  },
-  n1h: {
-    right: "j07", who: "Julián",
-    text: "Qué detalle. Yo soy su prometido. Gracias por el ofrecimiento.",
-    next: "n1i"
-  },
-  n1i: {
-    left: "s01", right: null, who: null,
-    text: "En el suelo, entre pétalos rojos y blancos, brilla una nota. Amanece pronto. Hay que decidir ya.",
+  n121: {
+    left: "s01",
+    right: "d02",
+    who: null,
+    text: "Aparece Dante, con una cena en la mirada. Detrás de él, Julián, apoyado en la pared.",
     next: "c1"
   },
   c1: {
-    bg: "b05", cg: null, left: "s01", right: null, who: null,
+    bg: "b05",
+    cg: null,
+    left: "s01",
+    right: "d02",
+    who: null,
     text: "ELECCIÓN 1 — ¿Qué haría Scarlett?",
     choices: [
-      { t: "Aceptar la invitación de Dante y seguirlo a su habitación para sacarle información.", next: "f1a" },
-      { t: "Quedarse, defender las cosas de Tella y recoger la nota de la habitación.",            next: "g1" },
-      { t: "Salir corriendo a las calles a buscar a Tella ya mismo.",                              next: "f1c" }
+      { t: "Aceptar la invitación de Dante y dejar que la gente siga buscando por su cuenta.", next: "f1a" },
+      { t: "Plantar cara a los saqueadores, recoger lo que pueda de las cosas de Tella y perseguir al ladrón de los pendientes.", next: "g1_1" },
+      { t: "Bajar a la taberna a preguntar por Tella, sin tocar nada.", next: "f1c" }
     ]
   },
   f1a: {
-    fail: true, left: null, right: "d02",
-    text: "Dante sonríe, la lleva por un pasillo de espejos... y cuando Scarlett vuelve, la habitación está vacía y la nota ha desaparecido.",
-    moral: "Scarlett nunca se fía de un desconocido tan amable.",
+    left: "s02",
+    right: "j05",
+    fail: true,
+    text: "Dante sonríe y la lleva por un pasillo de espejos. Al volver, el cuarto está vacío. Julián la mira con lástima.",
+    moral: "Scarlett jamás deja que otros decidan por su hermana.",
     retry: "c1"
   },
   f1c: {
-    fail: true, left: null, right: null,
-    text: "Scarlett corre. Suena la campana del alba y la puerta de La Serpiente se cierra.",
-    moral: "Scarlett no abandona lo que debe proteger.",
+    left: "s04",
+    right: null,
+    fail: true,
+    text: "En la taberna nadie sabe nada. Cuando sube, el cuarto está en silencio y las pistas se han ido.",
+    moral: "Scarlett protege lo que ama, aunque sea un recuerdo.",
     retry: "c1"
   },
-  g1: {
-    left: "s03", right: "j01", who: null, flash: "blue",
-    text: "Scarlett planta cara a la multitud con un valor que ni ella sabía que tenía. Julián la mira con aprobación.",
-    next: "g1b"
+  g1_1: {
+    left: "s03",
+    right: null,
+    who: null,
+    flash: "blue",
+    text: "Scarlett grita por primera vez en años. Recoge lo que puede y persigue al ladrón hasta la escalera, pero se le escapa entre la gente. Cuando vuelve, no queda casi nada.",
+    next: "g1_2"
   },
-  g1b: {
-    left: "s06", right: "j01", who: null, clue: 1,
-    text: "Scarlett desdobla la nota con cuidado. Es la primera pista.",
-    next: "g1c"
+  g1_2: {
+    left: "s02",
+    who: null,
+    text: "Entre los restos encuentra una pequeña estampa de Tella, caída al suelo.",
+    next: "g1_3"
   },
-  g1c: {
-    left: "s06", right: "j06", who: "Julián",
-    text: "Mi pequeña mentirosa, tu hermana tiene más suerte de la que merece.",
+  g1_3: {
+    right: "j06",
+    who: "Julián",
+    text: "Solo es un juego, Crimson. Pero ¿has leído tu pista de verdad?",
+    next: "g1_4"
+  },
+  g1_4: {
+    left: "s06",
+    right: "j01",
+    who: null,
+    text: "Scarlett acerca el papel atado a la llave a una lámpara de cristales. Aparecen letras doradas.",
+    next: "g1_5"
+  },
+  g1_5: {
+    who: "Pista",
+    text: "Con Legend fue vista la chica por última vez.",
+    next: "g1_6"
+  },
+  g1_6: {
+    who: null,
+    text: "Las letras cambian y explican las reglas: cinco pistas, cinco noches. La segunda estaba entre lo que Tella dejó al irse, es decir, entre los restos de su cuarto.",
+    next: "g1_7"
+  },
+  g1_7: {
+    who: null,
+    text: "La tercera tendrá que ganársela. La cuarta le costará algo valioso. La quinta exigirá un salto de fe.",
+    next: "g1_8"
+  },
+  g1_8: {
+    left: "s02",
+    right: null,
+    who: "Scarlett",
+    text: "(mirando la estampa) Si no la encuentro, desaparecerá como mamá.",
+    next: "g1_9"
+  },
+  g1_9: {
+    who: null,
+    clue: 1,
+    text: "Scarlett acaba de entender su misión: Tella no está en su cuarto. Alguien se la ha llevado como parte del concurso. Y solo tiene hasta la última noche para encontrarla y llegar a tiempo a su boda.",
     next: "n2a"
   },
-
-  /* ============================ NOCHE 2 ============================ */
   n2a: {
-    bg: "b06", night: 2, start: true, left: "s01", right: null, who: null,
-    text: "Esa noche, Scarlett despertó con cuatro rosas de pétalos blancos y puntas rojas sobre la mesa. Una por cada noche que quedaba.",
-    next: "n2b"
+    bg: "b06",
+    night: 2,
+    start: true,
+    left: "s01",
+    right: null,
+    who: null,
+    text: "Esa mañana, Scarlett despertó con un jarrón de cristal junto a la cama. Dentro, cuatro rosas de pétalos blancos con la punta roja: una por cada noche que queda.",
+    next: "n22"
   },
-  n2b: {
-    right: "a01", who: null,
-    text: "Scarlett se sienta en la taberna a esperar a Julián. Una joven con un vestido que cambia de color le sirve una copa.",
-    next: "n2c"
+  n22: {
+    who: null,
+    text: "Es el día quince. El concurso termina al amanecer del diecinueve y su boda es el veinte, así que ella tiene que dejar la isla, como tarde, al alba del dieciocho. El tiempo corre más rápido que ella.",
+    next: "n23"
   },
-  n2c: {
+  n23: {
+    right: "a01",
+    who: null,
+    text: "Scarlett, con un vestido distinto cada vez que se emociona, espera sentada en la taberna. Se supone que Julián la buscaría allí. Una joven de ojos negros, brillantes como ópalos, se sienta a su lado con un cuaderno gastado.",
+    next: "n24"
+  },
+  n24: {
     who: "Aiko",
-    text: "Puedes llamarme Aiko. Y quizá no quiera nada de ti.",
-    next: "n2d"
+    text: "Puedes llamarme Aiko. Y puede que no quiera nada de ti.",
+    next: "n25"
   },
-  n2d: {
+  n25: {
     who: "Scarlett",
-    text: "Busco a mi hermana. Tengo cuatro noches.",
-    next: "n2e"
+    text: "Busco a mi hermana. Solo tengo unas pocas noches.",
+    next: "n26"
   },
-  n2e: {
+  n26: {
     who: "Aiko",
-    text: "Y llevas una esperando aquí. Eso no es jugar, es mirar. En Caraval la gente viaja de muy lejos para que le pasen cosas. ¿Eres de las que se sientan o de las que se levantan?",
-    next: "n2f"
+    text: "Y llevas una esperando aquí. La gente viene de muy lejos para que le pasen cosas, y tú te sientas a mirar. ¿Esperas a alguien que llega tarde, o es que te has adelantado tú?",
+    next: "n27"
   },
-  n2f: {
-    right: "a02", who: "Aiko",
-    text: "Hay quien llama a esto un cuento. Yo lo llamo mapa. ¿Quieres mirarlo? Te recomiendo decir que sí.",
-    next: "n2g"
+  n27: {
+    right: "a02",
+    who: null,
+    text: "Aiko pasa unas páginas del cuaderno ante los ojos de Scarlett. Dibujos de una chica en una barca, con un joven que rema.",
+    next: "n28"
   },
-  n2g: {
-    left: "s05", right: "a02", who: null, flash: "rose",
-    text: "Aiko sostiene un cuaderno gastado; algunas páginas muestran a Scarlett y a Julián en una barca. Scarlett tiene muchas razones para negarse. Pero también, por primera vez, hay colores en su mundo.",
+  n28: {
+    who: "Aiko",
+    text: "Hay quien llama a esto un cuento. Yo lo llamo mapa. Puedo enseñártelo, pero antes tienes que levantarte. Yo creo en decir que sí siempre que se pueda.",
+    next: "n29"
+  },
+  n29: {
+    left: "s05",
+    who: null,
+    flash: "rose",
+    text: "Scarlett tiene mil razones para negarse: no se fía de una desconocida en una isla de mentirosos. Pero los colores del mundo se agitan en su interior, como no lo hacían desde niña.",
     next: "c2"
   },
   c2: {
-    bg: "b06", left: "s05", right: "a02", who: null,
+    bg: "b06",
+    cg: null,
+    left: "s05",
+    right: "a02",
+    who: null,
     text: "ELECCIÓN 2 — ¿Qué haría Scarlett?",
     choices: [
-      { t: "Quedarse en la taberna, esperando a que Julián o Dante vuelvan.",          next: "f2a" },
-      { t: "Aceptar la propuesta de Aiko, decir «sí» y seguirla por las calles.",      next: "g2" },
-      { t: "Arrebatarle el cuaderno a Aiko cuando se descuide.",                       next: "f2c" }
+      { t: "Seguir esperando en la taberna a que aparezcan Julián o Dante.", next: "f2a" },
+      { t: "Aceptar el trato de Aiko, decir que sí y seguirla a ver adónde la lleva.", next: "g2_1" },
+      { t: "Arrebatarle el cuaderno a Aiko cuando se descuide.", next: "f2c" }
     ]
   },
   f2a: {
-    fail: true, left: "s01", right: null,
-    text: "Pasan las horas, la taberna se vacía. Aiko se ha marchado con el cuaderno.",
-    moral: "Esperar fue lo que Scarlett hizo toda su vida. Ya no.",
+    left: "s01",
+    right: null,
+    fail: true,
+    text: "Las horas pasan, la taberna se vacía y Aiko se marcha con su cuaderno.",
+    moral: "Esperar fue lo que Scarlett hizo toda su vida. Esta noche no.",
     retry: "c2"
   },
   f2c: {
-    fail: true, left: "s01", right: "a01",
-    text: "Aiko lo suelta sin esfuerzo. Las páginas se transforman en pétalos negros entre los dedos de Scarlett.",
+    left: "s02",
+    right: "a01",
+    fail: true,
+    text: "El cuaderno se deshace en pétalos negros entre sus dedos.",
     moral: "Scarlett no roba. Negocia.",
     retry: "c2"
   },
-  g2: {
-    bg: "b07", left: "s05", right: "a01", who: null,
-    text: "Aiko la guía entre puestos de gofres y un tiovivo de rosas.",
-    next: "g2b"
+  g2_1: {
+    left: "s05",
+    right: "a01",
+    who: null,
+    flash: "gold",
+    text: "Scarlett se pone de pie. Algo, dentro de ella, se enciende.",
+    next: "g2_2"
   },
-  g2b: {
-    bg: "b08", who: null,
-    text: "Entran en una tienda de cristal de tres pisos donde un vestido elige a quien lo lleva.",
-    next: "g2c"
+  g2_2: {
+    bg: "b07",
+    who: null,
+    text: "Aiko compra un gofre con chocolate y sigue caminando. Un tiovivo hecho de rosas rojas gira cada vez más rápido. Los pétalos caen sobre el postre, sobre el suelo, hasta cubrirlo de rojo. El tiovivo queda desnudo, solo con espinas.",
+    next: "g2_3"
   },
-  g2c: {
-    left: "s02", right: null, who: "Scarlett", flash: "rose",
-    text: "El vestido... me está cambiando de color.",
-    next: "g2d"
+  g2_3: {
+    right: "a02",
+    who: "Aiko",
+    text: "Mira bien, {n}. Nadie te enseña lo que tienes delante a menos que se lo pidas. (le ofrece el cuaderno) Puedes verlo. Mi precio es pequeño: comprarte dos vestidos.",
+    next: "g2_4"
   },
-  g2d: {
-    right: "a03", who: "Aiko",
-    text: "Los vestidos de aquí sienten lo que tú escondes. Mantente despierta, {n}. Muerde esto.",
-    next: "g2e"
+  g2_4: {
+    who: "Scarlett",
+    text: "¿Dos vestidos? ¿Qué sacas tú de eso?",
+    next: "g2_5"
   },
-  g2e: {
-    right: "a04", who: null, flash: "bw",
-    text: "Aiko le mete un terrón de azúcar en la boca justo cuando Scarlett se tambalea. El mundo se vuelve blanco y negro... y poco a poco recupera el color.",
-    next: "g2f"
+  g2_5: {
+    who: "Aiko",
+    text: "Soy artista. No soporto que tu vestido cambie a mitad de escena. Con otro que escojas tú, mis dibujos no se confundirán.",
+    next: "g2_6"
   },
-  g2f: {
-    right: "a04", who: "Aiko", clue: 2,
-    text: "Lo recordarás. Estás hecha para ganar esto.",
+  g2_6: {
+    right: "a01",
+    who: null,
+    text: "Scarlett acepta. Es una tontería, se dice. Pero cada vez que Scarlett duda, el vestido cambia de color. Hoy se parece a un luto.",
+    next: "g2_7"
+  },
+  g2_7: {
+    bg: "b08",
+    left: "s02",
+    who: null,
+    text: "Dentro de la tienda de cristal, vestidos de todos los colores, con precios extraños: un miedo, un secreto, un arrepentimiento. Una estatua de granito sujeta un cartel. Scarlett reconoce a la joven que fingía estar embarazada la noche anterior.",
+    next: "g2_8"
+  },
+  g2_8: {
+    who: "Aiko",
+    text: "No te preocupes, volverá a ser carne cuando termine Caraval.",
+    next: "g2_9"
+  },
+  g2_9: {
+    who: null,
+    sfx: "campanillas de plata",
+    text: "Tras el mostrador, una balanza dorada con un corazón humano en un platillo. Scarlett elige un vestido rosa, y otro con cuentas color champán.",
+    next: "g2_10"
+  },
+  g2_10: {
+    who: "Dependienta (voz)",
+    text: "Pagan sus vestidos con tu mayor temor y tu mayor deseo. O con tiempo: dos días de vida por vestido.",
+    next: "g2_11"
+  },
+  g2_11: {
+    left: "s02",
+    who: "Scarlett",
+    text: "(sujetando la balanza) Mi mayor temor es que a mi hermana le pase algo malo y yo no pueda protegerla.",
+    next: "g2_12"
+  },
+  g2_12: {
+    who: null,
+    text: "La balanza se equilibra.",
+    next: "g2_13"
+  },
+  g2_13: {
+    who: "Scarlett",
+    text: "Mi mayor deseo es encontrar a mi hermana.",
+    next: "g2_14"
+  },
+  g2_14: {
+    who: null,
+    text: "La balanza no se mueve. Scarlett lo repite tres veces, cada vez con más fuerza.",
+    next: "g2_15"
+  },
+  g2_15: {
+    who: "Dependienta (voz)",
+    text: "La balanza no miente. Si tu deseo fuera de verdad lo que dices, se equilibraría. Necesitas otra respuesta, o pagas con dos días de vida.",
+    next: "g2_16"
+  },
+  g2_16: {
+    who: null,
+    text: "Scarlett aprieta los nudillos. Quiere a Tella más que a nada en el mundo, pero la balanza ha descubierto que no es lo único que desea. Y no pensaba admitirlo, ni siquiera ante sí misma.",
+    next: "g2_17"
+  },
+  g2_17: {
+    left: "s03",
+    who: "Scarlett",
+    text: "Muy bien. Pagaré con tiempo.",
+    next: "g2_18"
+  },
+  g2_18: {
+    left: "s02",
+    who: null,
+    flash: "bw",
+    text: "Tres gotas de sangre sobre el corazón de la balanza. El mundo se vuelve borroso. Scarlett se tambalea.",
+    next: "g2_19"
+  },
+  g2_19: {
+    right: "a03",
+    who: "Aiko",
+    text: "(sujetándola, con los ojos de pronto negros) Tu cuerpo morirá hasta el ocaso del día dieciocho, pero tu mente seguirá soñando. Tienes que llegar a tu cama antes de que sea tarde. Muerde esto.",
+    next: "g2_20"
+  },
+  g2_20: {
+    right: "a04",
+    who: null,
+    flash: "bw",
+    text: "Aiko le mete un terrón de azúcar en la boca. La pantalla se queda en blanco y negro.",
+    next: "g2_21"
+  },
+  g2_21: {
+    who: "Scarlett",
+    text: "(arrastrando las palabras) Me has engañado.",
+    next: "g2_22"
+  },
+  g2_22: {
+    who: "Aiko",
+    text: "Yo no sabía que no sabrías responder. Cuando despiertes, búscame en el mundo de los sueños. Ahí verás todo mi cuaderno.",
+    next: "g2_23"
+  },
+  g2_23: {
+    bg: "b05",
+    left: "s04",
+    right: "d04",
+    who: null,
+    clue: 2,
+    text: "En la habitación, en penumbra, un joven recoge el vestido rosa que Scarlett ha dejado caer y la sostiene del brazo hasta la posada. Es Dante. Scarlett no recuerda nada del camino.",
     next: "n3a"
   },
-
-  /* ============================ NOCHE 3 ============================ */
   n3a: {
-    bg: "b10", night: 3, start: true, left: "s01", right: "j01", who: null,
-    text: "Sobre los tejados de la ciudad, los relojes de arena de Caraval consumen las horas. Julián espera a las puertas de la carpa de los besos.",
-    next: "n3b"
-  },
-  n3b: {
-    who: "Julián",
-    text: "Yo prefiero que mi futuro siga siendo una sorpresa. Entra tú. Te espero aquí, Crimson.",
-    next: "n3c"
-  },
-  n3c: {
-    bg: "b09", left: "s01", right: "n01", who: null,
-    text: "Un hombre tatuado de pies a cabeza la recibe: un gato sobre el brazo, un dragón sobre el muslo.",
-    next: "n3d"
-  },
-  n3d: {
-    who: "Nigel",
-    text: "Me llamo Nigel. Siéntate. Tus ojos dicen que temes más de lo que deseas.",
-    next: "n3e"
-  },
-  n3e: {
-    who: "Scarlett",
-    text: "Busco a mi hermana. Dicen que aquí se gana una pista.",
-    next: "n3f"
-  },
-  n3f: {
-    right: "n02", who: "Nigel",
-    text: "No es destino lo que leo, solo futuro. El futuro mira hacia donde el miedo no se atreve. Si quieres lo que sé, tendrás que ganártelo. ¿Cuánto vale para ti?",
-    next: "n3g"
-  },
-  n3g: {
+    bg: "b10",
+    night: 3,
+    start: true,
+    left: "s01",
+    right: null,
     who: null,
-    text: "Scarlett recuerda a Tella perdiendo un trato por no cerrarlo. Desde otras carpas llegan risas.",
+    text: "Scarlett despierta en el ocaso del día diecisiete, con el cuerpo de nuevo en su sitio. Quedan dos noches.",
+    next: "n32"
+  },
+  n32: {
+    who: null,
+    text: "El dinero no sirve en Caraval: las monedas son los secretos, el tiempo y la sangre. La tercera pista no se encuentra, se gana, y Scarlett ha empezado a sospechar que lo único que Legend quiere de ella es la verdad.",
+    next: "n33"
+  },
+  n33: {
+    right: "j01",
+    who: null,
+    text: "Julián la espera a la salida de La Serpiente y la lleva hasta el patio de las carpas.",
+    next: "n34"
+  },
+  n34: {
+    who: "Julián",
+    text: "Mira, Crimson. Carpas de todo tipo. Besos, sueños, futuros… No me digas que no te tienta ninguna.",
+    next: "n35"
+  },
+  n35: {
+    left: "s05",
+    who: "Scarlett",
+    text: "(sonrojándose) Solo miraba la de color ciruela.",
+    next: "n36"
+  },
+  n36: {
+    right: "j06",
+    who: "Julián",
+    text: "Si necesitas práctica antes de la boda, me ofrezco gratis.",
+    next: "n37"
+  },
+  n37: {
+    left: "s01",
+    who: "Scarlett",
+    text: "Eres insoportable.",
+    next: "n38"
+  },
+  n38: {
+    right: "j01",
+    who: "Julián",
+    text: "Y tu prometido, ¿lo has visto alguna vez? Podría ser realmente feo.",
+    next: "n39"
+  },
+  n39: {
+    who: "Scarlett",
+    text: "Sus cartas son amables y atentas. Eso me basta.",
+    next: "n310"
+  },
+  n310: {
+    who: "Julián",
+    text: "(levantando un dedo) Es conde, noble, y casa a su futura esposa sin conocerla. Alguien así no puede ser honesto.",
+    next: "n311"
+  },
+  n311: {
+    left: "s02",
+    right: "j07",
+    who: null,
+    text: "Scarlett se calla. Odia que Julián diga justo lo que ella teme. Julián, por una vez, tampoco bromea.",
+    next: "n312"
+  },
+  n312: {
+    right: "n01",
+    who: null,
+    text: "Un hombre cubierto de tatuajes —un dragón que persigue a una sirena, querubines con flechas, ojos violetas pintados en las mejillas— sale de una carpa roja. En los labios, un alambre de espino con un candado dorado y un corazón.",
+    next: "n313"
+  },
+  n313: {
+    who: "Nigel",
+    text: "¿Te gustaría conocer tu futuro?",
+    next: "n314"
+  },
+  n314: {
+    right: "j01",
+    who: "Julián",
+    text: "Prefiero que el mío siga siendo una sorpresa. Entra tú. Te espero aquí, Crimson.",
+    next: "n315"
+  },
+  n315: {
+    right: null,
+    who: null,
+    text: "Scarlett duda. Pero ayer, por miedo, perdió la oportunidad de cerrar un trato. Y la pista de esta noche tiene que ganársela.",
+    next: "n316"
+  },
+  n316: {
+    bg: "b09",
+    left: "s01",
+    right: "n01",
+    who: "Nigel",
+    text: "Me llamo Nigel. Siéntate.",
+    next: "n317"
+  },
+  n317: {
+    who: "Scarlett",
+    text: "Prefiero quedarme de pie. ¿Dónde está tu bola de cristal? ¿Y las cartas?",
+    next: "n318"
+  },
+  n318: {
+    right: "n02",
+    who: "Nigel",
+    text: "Tengo miedo en tus ojos. No dejas de mirar el candado de mis labios: te sientes atrapada. Y miras el corazón: deseas amor y protección.",
+    next: "n319"
+  },
+  n319: {
+    who: "Scarlett",
+    text: "¿Es eso lo que quieren todas las chicas?",
+    next: "n320"
+  },
+  n320: {
+    who: "Nigel",
+    text: "Unos quieren poder. Otros, placer. Tú, ninguna de las dos cosas. Yo no leo el destino, solo el futuro.",
+    next: "n321"
+  },
+  n321: {
+    who: "Nigel",
+    text: "El futuro sabe lo que queremos, a menos que haya algo más grande en el camino. Cada persona puede cambiar su destino si lucha por lo que desea más que a nada.",
+    next: "n322"
+  },
+  n322: {
+    who: "Scarlett",
+    text: "¿Cuánto cuesta?",
+    next: "n323"
+  },
+  n323: {
+    right: "n01",
+    who: "Nigel",
+    text: "Unas cuantas respuestas. Por cada una sincera que me des, te daré una a cambio.",
+    next: "n324"
+  },
+  n324: {
+    cg: "cg03",
+    left: null,
+    right: null,
+    who: null,
+    flash: "violet",
+    text: "Nigel agita el humo del incienso. Scarlett nota cómo sus palabras salen solas.",
+    next: "n325"
+  },
+  n325: {
+    who: "Nigel",
+    text: "Empezaré fácil. Tu acompañante. ¿Qué sientes por él?",
+    next: "n326"
+  },
+  n326: {
+    who: "Scarlett",
+    text: "Que es egoísta, deshonesto y oportunista. (el humo la empuja a seguir) Y que es la persona más atractiva que he visto en mi vida.",
+    next: "n327"
+  },
+  n327: {
+    who: "Nigel",
+    text: "Interesante. Ahora haz tus dos preguntas.",
+    next: "n328"
+  },
+  n328: {
+    who: "Scarlett",
+    text: "(con prisa) El hombre con el que me voy a casar… ¿es bueno y honesto?",
+    next: "n329"
+  },
+  n329: {
+    who: "Nigel",
+    text: "Nadie es del todo honesto, ni siquiera consigo mismo. Y «bueno» significa cosas distintas. El hombre con el que te vas a casar no es lo que tú llamarías bueno. Lo fue, pero dejó ese camino.",
+    next: "n330"
+  },
+  n330: {
+    who: null,
+    text: "Scarlett se arrepiente al instante: ha gastado una pregunta en sí misma y no en Tella. Insiste en que él le debe otra respuesta.",
+    next: "n331"
+  },
+  n331: {
+    who: "Nigel",
+    text: "(dándole la espalda) Yo no te debo nada.",
     next: "c3"
   },
   c3: {
-    bg: "b09", cg: null, left: "s01", right: "n02", who: null,
+    bg: "b09",
+    cg: null,
+    left: "s02",
+    right: "n02",
+    who: null,
     text: "ELECCIÓN 3 — ¿Qué haría Scarlett?",
     choices: [
-      { t: "Rechazar el trato y marcharse: no negocia con adivinos.",                                  next: "f3a" },
-      { t: "Mirar a Nigel a los ojos, aceptar el trato y preguntar por el paradero de Tella.",         next: "g3" },
-      { t: "Salir de la carpa y pedirle a Julián que negocie por ella.",                               next: "f3c" }
+      { t: "Marcharse enfadada, convencida de que todo es solo fantasía.", next: "f3a" },
+      { t: "Detener a Nigel y confesarle lo que de verdad la asusta, aunque duela.", next: "g3_1" },
+      { t: "Exigirle la respuesta como si se la debiera.", next: "f3c" }
     ]
   },
   f3a: {
-    fail: true, bg: "b10", left: "s01", right: null,
-    text: "Scarlett sale, y la carpa se desvanece detrás de ella como humo.",
-    moral: "Scarlett lleva años huyendo de los tratos... y hoy no puede.",
+    bg: "b10",
+    left: "s01",
+    right: null,
+    fail: true,
+    text: "Scarlett sube las escaleras y, al volverse, la carpa ya no está.",
+    moral: "Scarlett lleva años huyendo de lo que le da miedo. Esta noche no puede.",
     retry: "c3"
   },
   f3c: {
-    fail: true, bg: "b10", left: "s01", right: "j01",
-    text: "Julián se encoge de hombros: «Esto es cosa tuya.» Cuando Scarlett vuelve a mirar, Nigel ya no está.",
+    bg: "b09",
+    left: "s03",
+    right: "n03",
+    fail: true,
+    text: "Nigel levanta una ceja y sonríe. El humo se disipa.",
+    moral: "Quien exige no gana. Quien confiesa, sí.",
     retry: "c3"
   },
-  g3: {
-    bg: "b09", left: "s03", right: "n01", who: null,
-    text: "Scarlett respira. La voz le tiembla, pero no se detiene.",
-    next: "g3b"
+  g3_1: {
+    left: "s01",
+    right: "n02",
+    who: null,
+    text: "Scarlett se detiene. Piensa en su boda, en la cadena que lleva años sintiendo en el cuello.",
+    next: "g3_2"
   },
-  g3b: {
+  g3_2: {
+    left: "s05",
     who: "Scarlett",
-    text: "Quiero ver el futuro, el que sea. Y la verdad sobre quién es Legend.",
-    next: "g3c"
+    text: "Es el corazón. Cada vez que lo veía en tus labios pensaba en mi boda. Quiero casarme, de verdad. Pero nunca he visto a mi prometido, y no sé nada de él. (en voz baja) Estoy asustada.",
+    next: "g3_3"
   },
-  g3c: {
-    right: "n03", who: "Nigel",
-    text: "Los que cierran el trato son los que ganan. Muy bien, {n}. Mira.",
-    next: "g3d"
+  g3_3: {
+    right: "n03",
+    who: null,
+    text: "Nigel se vuelve despacio. Sus ojos de estrellas negras se suavizan.",
+    next: "g3_4"
   },
-  g3d: {
-    cg: "cg03", who: null, flash: "violet",
-    text: "En la niebla, rosas negras caen sobre un cortejo fúnebre. Un balcón de estrellas. Legend, de espaldas.",
-    next: "g3e"
+  g3_4: {
+    who: "Nigel",
+    text: "Si quieres ganar este concurso, olvídate de tu boda. Y si quieres encontrar a tu hermana, no la hallarás en este castillo. Sigue al chico del corazón negro.",
+    next: "g3_5"
   },
-  g3e: {
-    cg: "cg03", who: "Nigel", clue: 3,
-    text: "Hay un corazón negro en esta historia. No te dejes engañar por el alambre de espino: no siempre es el corazón.",
+  g3_5: {
+    who: "Scarlett",
+    text: "¿Es esa la tercera pista?",
+    next: "g3_6"
+  },
+  g3_6: {
+    right: null,
+    who: null,
+    flash: "violet",
+    text: "Nigel ya no está. Solo quedan velas apagadas y una neblina violeta.",
+    next: "g3_7"
+  },
+  g3_7: {
+    bg: "b10",
+    left: "s01",
+    who: null,
+    text: "Scarlett sube de nuevo al patio. Se ha ganado la pista a cambio de una verdad que ni ella se había atrevido a decir. Y ahora sabe que, en Caraval, decir lo que sientes es la única moneda que no se gasta.",
+    next: "g3_8"
+  },
+  g3_8: {
+    left: "s06",
+    right: "j01",
+    who: null,
+    clue: 3,
+    text: "Dos candidatos en su mente: el tatuaje de rosa negra de Dante… y el joven que la espera junto a la carpa de los besos.",
     next: "n4a"
   },
-
-  /* ============================ NOCHE 4 ============================ */
   n4a: {
-    bg: "b11", cg: null, night: 4, start: true, left: "s01", right: null, who: null,
-    text: "Al salir de la posada, ya no hay olor a perfume del Gobernador. Pero la sensación de que alguien las vigila no se ha ido.",
-    next: "n4b"
-  },
-  n4b: {
-    left: "c01", right: "g01", who: null, sfx: "pasos y una puerta que se cierra",
-    text: "Entran el Gobernador Dragna y el conde Nicolas d'Arcy. Scarlett se queda inmóvil.",
-    next: "n4c"
-  },
-  n4c: {
-    who: "Gobernador",
-    text: "Mis hijas no se pierden. Se encuentran.",
-    next: "n4d"
-  },
-  n4d: {
-    left: "s02", right: "j02", who: "Julián",
-    text: "Si le toca un pelo, gobernador, no le gustará ver lo que pasa después.",
-    next: "n4e"
-  },
-  n4e: {
-    right: "j03", who: null, flash: "red", sfx: "golpe seco",
-    text: "Forcejeo. Julián cae. Sangre sobre la manga blanca de Scarlett.",
-    next: "n4f"
-  },
-  n4f: {
-    right: "j04", who: "Julián",
-    text: "Crimson... salta por la ventana. Hay un barco... mi reloj de bolsillo...",
-    next: "n4g"
-  },
-  n4g: {
-    left: null, right: null, who: "Voz de Legend", sfx: "una voz grabada suena desde un reloj",
-    text: "Nunca ha sido solo un juego.",
-    next: "n4h"
-  },
-  n4h: {
+    bg: "b08",
+    cg: null,
+    night: 4,
+    start: true,
+    left: "s01",
+    right: "j01",
     who: null,
-    text: "Un jarrón de rosas negras. Una cuenta atrás: tres relojes de arena casi vacíos.",
-    next: "n4i"
+    text: "Al salir de la posada, el aire huele a lavanda, anís y ciruelas podridas: el perfume del gobernador. Scarlett aún no lo sabe, pero su padre ha llegado a la isla.",
+    next: "n42"
   },
-  n4i: {
-    cg: "cg04", who: null,
-    text: "Una gota de sangre equivale a un día de vida. En Caraval, la sangre es magia. Y la pista exige un precio.",
+  n42: {
+    right: "a01",
+    who: null,
+    text: "Scarlett y Julián se detienen ante una sombrerería con forma de sombrero de copa, rodeada de flores negras. Cae una lluvia de plata. Una figura aparece junto a ellos.",
+    next: "n43"
+  },
+  n43: {
+    who: "Aiko",
+    text: "Os aconsejo que no entréis. Esta noche ahí dentro no hay ninguna ganga. Y me gusta tu vestido, Scarlett.",
+    next: "n44"
+  },
+  n44: {
+    right: "j02",
+    who: "Julián",
+    text: "(receloso) ¿Os conocéis?",
+    next: "n45"
+  },
+  n45: {
+    right: "a01",
+    who: "Aiko",
+    text: "Fuimos de compras. (mira al cielo) La lluvia se lleva la magia. Os dejo.",
+    next: "n46"
+  },
+  n46: {
+    left: "s03",
+    right: "j01",
+    who: "Scarlett",
+    text: "(empujando la puerta) La quinta pista exige un salto de fe. Tengo que entrar.",
+    next: "n47"
+  },
+  n47: {
+    right: "c01",
+    who: null,
+    text: "Dentro, sombreros de colores, pajareras de cintas y botones de oro. Junto a una pared, un caballero con frac rojo oscuro, sombrero de copa y un parche negro en el ojo. Su otro ojo es verde como una esmeralda.",
+    next: "n48"
+  },
+  n48: {
+    left: "s02",
+    who: "Scarlett",
+    text: "(en un suspiro) ¿Legend?",
+    next: "n49"
+  },
+  n49: {
+    who: "Conde",
+    text: "Me halaga, pero creo que me confunde. (le besa la mano con una lentitud calculada)",
+    next: "n410"
+  },
+  n410: {
+    who: "Julián",
+    text: "(rodeando a Scarlett con un brazo) Le agradecería que dejara de mirar así a mi prometida.",
+    next: "n411"
+  },
+  n411: {
+    who: "Conde",
+    text: "Qué curioso. Yo estaba convencido de que era mía. Conde Nicolas d'Arcy, señorita Dragna.",
+    next: "n412"
+  },
+  n412: {
+    who: null,
+    text: "Scarlett se queda helada. Después de siete años de cartas amables, el hombre al que iba a casarse la estaba esperando. Y no se parece nada a sus palabras.",
+    next: "n413"
+  },
+  n413: {
+    right: "g01",
+    who: null,
+    flash: "violet",
+    sfx: "una puerta que se abre",
+    text: "Se abre una puerta trasera. Entra el gobernador Dragna. Todo se vuelve morado.",
+    next: "n414"
+  },
+  n414: {
+    who: "Gobernador",
+    text: "¡Haga lo que sea necesario para detenerla!",
+    next: "n415"
+  },
+  n415: {
+    right: "j02",
+    who: null,
+    sfx: "cristales rotos",
+    text: "Julián derriba un expositor de ojos de cristal y arrastra a Scarlett hasta los canales. Una barca de media luna, rayos, el castillo. Su padre y el conde corren detrás.",
+    next: "n416"
+  },
+  n416: {
+    right: null,
+    who: null,
+    text: "Esa noche, Scarlett entiende por fin lo que Tella quería decirle. No se trata de huir de su padre. Se trata de no volver a elegir la jaula solo porque sea segura.",
+    next: "n417"
+  },
+  n417: {
+    bg: "b11",
+    left: "s02",
+    right: "g01",
+    who: null,
+    flash: "red",
+    text: "Scarlett y Julián se refugian en un pasillo dorado del castillo, entre relojes de arena rojos y flores negras. Una mano enguantada la agarra del pelo. El gobernador y el conde los han alcanzado.",
+    next: "n418"
+  },
+  n418: {
+    who: "Gobernador",
+    text: "(con un cuchillo en el cuello de Julián) Haz algo que no me guste, y lo pagará quien tú quieres.",
+    next: "n419"
+  },
+  n419: {
+    cg: "cg04",
+    left: null,
+    right: null,
+    who: null,
+    flash: "red",
+    sfx: "un grito ahogado",
+    text: "El gobernador hiere a Julián en el rostro, de la mandíbula al ojo. Julián no grita. Se queda. El conde sujeta a Scarlett y le susurra que todo saldrá bien, como si no viera lo que ocurre.",
+    next: "n420"
+  },
+  n420: {
+    who: "Gobernador",
+    text: "Lo soltaré mañana si te portas bien. Esta noche dormirás en tu cuarto con tu prometido. Lo he pagado bien.",
+    next: "n421"
+  },
+  n421: {
+    who: null,
+    text: "Cuarto de La Serpiente. Julián, herido, mira a Scarlett. Intenta decirle algo con los ojos.",
+    next: "n422"
+  },
+  n422: {
+    who: null,
+    text: "La cuarta pista le costará algo muy valioso: su futuro. Para salvar a Julián, Scarlett tiene que decidir qué entrega.",
     next: "c4"
   },
   c4: {
-    bg: "b11", cg: "cg04", who: null,
+    bg: "b05",
+    cg: "cg04",
+    left: null,
+    right: null,
+    who: null,
     text: "ELECCIÓN 4 — ¿Qué haría Scarlett?",
     choices: [
-      { t: "Dejar que Julián pague el precio con su propia sangre y seguir buscando a Tella.",           next: "f4a" },
-      { t: "Entregar su propia sangre para sostener a Julián, aunque le cueste días de su vida.",        next: "g4" },
-      { t: "Rendirse y entregarle la pista a su padre para que se detenga.",                             next: "f4c" }
+      { t: "Obedecer a su padre sin una palabra, para que no hiera más a Julián.", next: "f4a" },
+      { t: "Plantar cara al conde, exigirle que libere a Julián y prometerle que será la esposa que ha pagado.", next: "g4_1" },
+      { t: "Soltarse e intentar escapar sola por los túneles.", next: "f4c" }
     ]
   },
   f4a: {
-    fail: true, cg: "cg04",
-    text: "Julián intenta sonreír, pero la sonrisa se le apaga.",
-    moral: "Scarlett jamás deja que otro pague por ella.",
+    cg: "cg04",
+    fail: true,
+    text: "El gobernador sonríe y aprieta el cuchillo.",
+    moral: "Obedecer siempre fue lo que Scarlett hizo. Julián le enseñó a no seguir.",
     retry: "c4"
   },
   f4c: {
-    fail: true, cg: null, bg: "b11", left: "s02", right: "g02",
-    text: "El Gobernador sonríe con una calma que da miedo.",
-    moral: "Scarlett llevó dieciocho años obedeciendo. Esta noche, no.",
+    cg: "cg04",
+    fail: true,
+    text: "Scarlett corre unos pasos, pero la mano del conde la frena y el cuchillo se hunde un poco más.",
+    moral: "Scarlett no abandona a quien se queda por ella.",
     retry: "c4"
   },
-  g4: {
-    cg: null, bg: "b11", left: "s08", right: "j04", who: null, flash: "red",
-    text: "Scarlett se muerde el dedo y coloca la gota sobre los labios de Julián. Los colores del mundo se vuelven más lentos.",
-    next: "g4b"
+  g4_1: {
+    cg: "cg04",
+    who: null,
+    text: "Scarlett mira al conde a los ojos.",
+    next: "g4_2"
   },
-  g4b: {
+  g4_2: {
     who: "Scarlett",
-    text: "No pienso perderte a ti también.",
-    next: "g4c"
+    text: "Si usas este castigo para controlarme, jamás te obedeceré. Pero si lo dejas ir, si me muestras la humanidad que había en tus cartas, seré tu esposa.",
+    next: "g4_3"
   },
-  g4c: {
+  g4_3: {
+    who: null,
+    text: "El rostro del conde se ensombrece. Algo cambia en su mirada.",
+    next: "g4_4"
+  },
+  g4_4: {
+    who: "Conde",
+    text: "(entre dientes) Suéltelo, o se acaba nuestro trato.",
+    next: "g4_5"
+  },
+  g4_5: {
+    who: null,
+    text: "El gobernador libera a Julián de mala gana. Scarlett no se atreve a mirarle. Acaba de pagar con su única salida.",
+    next: "g4_6"
+  },
+  g4_6: {
     who: "Julián",
-    text: "Mi pequeña mentirosa... dices que no te importo.",
-    next: "g4d"
+    text: "(débil) Crimson, no hagas esto por mí.",
+    next: "g4_7"
   },
-  g4d: {
-    right: "g03", who: null, flash: "gold", clue: 4,
-    text: "La pantalla se tiñe de rojo y luego de dorado. El Gobernador retrocede.",
+  g4_7: {
+    who: "Scarlett",
+    text: "Pero a mí sí me importa. Vete.",
+    next: "g4_8"
+  },
+  g4_8: {
+    bg: "b05",
+    cg: null,
+    left: "s03",
+    right: "c01",
+    who: null,
+    text: "Cuarto de la cuarta planta. Scarlett y el conde, a solas. El conde empieza a desabrocharse el chaleco con precisión de comerciante. Scarlett aviva el fuego y coge un atizador al rojo.",
+    next: "g4_9"
+  },
+  g4_9: {
+    who: "Scarlett",
+    text: "No me toques. No soy tuya.",
+    next: "g4_10"
+  },
+  g4_10: {
+    right: "j03",
+    who: null,
+    flash: "blue",
+    sfx: "un cuerpo que cae",
+    text: "Abre el armario y de él cae Julián, malherido. Scarlett saca del bolsillo un frasquito comprado en el castillo y lo vacía sobre el conde, que cae de rodillas.",
+    next: "g4_11"
+  },
+  g4_11: {
+    right: "c01",
+    who: "Conde",
+    text: "(arrastrando las palabras) Estás haciendo exactamente lo que quiere Legend.",
+    next: "g4_12"
+  },
+  g4_12: {
+    left: "s08",
+    right: "j03",
+    who: "Scarlett",
+    text: "(sujetando a Julián) Desde mi punto de vista, Legend me ha hecho un favor.",
+    next: "g4_13"
+  },
+  g4_13: {
+    who: null,
+    clue: 4,
+    text: "Scarlett ha renunciado a su salida segura: el matrimonio con el conde. Su precio fue su promesa.",
     next: "n5a"
   },
-
-  /* ============================ NOCHE 5 ============================ */
   n5a: {
-    bg: "b12", cg: null, night: 5, start: true, left: "s01", right: "t03", who: null,
-    text: "Luz de estrellas por todas partes. Una prisión disfrazada de suite con vistas.",
-    next: "n5b"
+    bg: "b11",
+    cg: null,
+    night: 5,
+    start: true,
+    left: "s01",
+    right: "j01",
+    who: null,
+    text: "Es la última noche. Scarlett ha perdido su matrimonio, su seguridad y, esta noche, a quien más temía perder. Ha seguido a Julián hasta los túneles bajo el castillo, tras la quinta pista: un salto de fe.",
+    next: "n52"
   },
-  n5b: {
+  n52: {
+    right: "l01",
+    who: null,
+    sfx: "un reloj que habla",
+    text: "Aparece Legend por primera vez: alto, de piel pálida, ojos oscuros, abrigo negro. Un reloj de bolsillo repite la voz de Julián.",
+    next: "n53"
+  },
+  n53: {
+    who: "Voz de Julián (en el reloj)",
+    text: "No era solo un juego para mí. Espero que puedas perdonarme.",
+    next: "n54"
+  },
+  n54: {
+    right: "l04",
+    who: "Legend",
+    text: "(con un tic en el ojo) No recuerdo que esto formara parte del plan. ¿Quieres darme una explicación?",
+    next: "n55"
+  },
+  n55: {
+    right: "j01",
+    who: "Julián",
+    text: "Se explica bastante bien solo.",
+    next: "n56"
+  },
+  n56: {
+    left: "s02",
+    right: "j04",
+    who: null,
+    flash: "red",
+    sfx: "un cuchillo",
+    text: "Legend saca un cuchillo y apuñala a Julián en el pecho. Scarlett corre a sostenerlo.",
+    next: "n57"
+  },
+  n57: {
+    left: "s04",
+    who: "Scarlett",
+    text: "¡Julián, no! Si no te mueres, te lo perdono todo.",
+    next: "n58"
+  },
+  n58: {
+    who: "Julián",
+    text: "(con la sangre en los labios) Te mentí sobre muchas cosas, Crimson. Pero de verdad quería que lo lograras.",
+    next: "n59"
+  },
+  n59: {
+    who: null,
+    text: "La cabeza de Julián cae hacia atrás. Scarlett repite su nombre una y otra vez, como una oración.",
+    next: "n510"
+  },
+  n510: {
+    right: null,
+    who: null,
+    text: "Scarlett llora hasta que ya no le quedan lágrimas. Después sube, sola, hasta el último lugar donde Legend la espera.",
+    next: "n511"
+  },
+  n511: {
+    bg: "b12",
+    left: "s01",
+    right: "t06",
+    who: null,
+    text: "Balcón de estrellas. Suelo de ónice, constelaciones desconocidas, fosos de fuego azul. Una enorme cama negra, al fondo. Una figura menuda se incorpora en la cama. Rizos rubios, sonrisa diabólica.",
+    next: "n512"
+  },
+  n512: {
+    right: "t03",
     who: "Tella",
-    text: "¡Scar! Qué bien que has llegado. ¡Madre del amor hermoso! ¿Eso es sangre?",
-    next: "n5c"
+    text: "¡Mi querida hermana! (salta de la cama y la abraza con fuerza) ¡Madre del amor hermoso! ¿Eso es sangre?",
+    next: "n513"
   },
-  n5c: {
+  n513: {
+    left: "s02",
     who: "Scarlett",
     text: "No es mía. Tella, tenemos que irnos. Padre está aquí.",
-    next: "n5d"
+    next: "n514"
   },
-  n5d: {
-    right: "l01", who: null,
-    text: "Entra Legend, de negro, con una sonrisa afilada. Junto a él, el Gobernador y el Conde.",
-    next: "n5e"
+  n514: {
+    right: "l01",
+    who: null,
+    text: "Entran Legend, el gobernador Dragna y el conde d'Arcy. Tella retrocede hasta el borde del balcón, que no tiene barandilla.",
+    next: "n515"
   },
-  n5e: {
+  n515: {
     who: "Legend",
-    text: "Bienvenida a la última noche, {n}. Parece que Scarlett encontró lo que buscaba.",
-    next: "n5f"
+    text: "(al gobernador) Se creyó capaz de matarme. Mató a Dante pensando que era yo. Pero Caraval acaba al amanecer, y entonces ya no me atarán sus reglas.",
+    next: "n516"
   },
-  n5f: {
-    right: "t04", who: null,
-    text: "Tella retrocede hacia el borde del balcón.",
-    next: "n5g"
+  n516: {
+    right: "g03",
+    who: null,
+    text: "El gobernador palidece. El conde, el primero en retroceder, se limita a mirar a Scarlett con una sonrisa que dice que el juego entre ellos no ha terminado.",
+    next: "n517"
   },
-  n5g: {
-    right: "t05", who: "Tella",
-    text: "Dijiste que me querías.",
-    next: "n5h"
-  },
-  n5h: {
-    right: "l04", who: "Legend",
-    text: "Mentí.",
-    next: "n5i"
-  },
-  n5i: {
-    cg: "cg05", who: null,
-    text: "Silencio. El talón de Tella pisa el vacío.",
-    next: "n5j"
-  },
-  n5j: {
+  n517: {
+    cg: "cg05",
+    left: null,
+    right: null,
     who: "Tella",
-    text: "Si alguno se acerca a mi hermana, salto.",
-    next: "n5k"
+    text: "(con lágrimas rodándole por las mejillas) Scar, yo no puedo más. Ojalá fuera tan fuerte como tú. Padre no nos va a soltar jamás.",
+    next: "n518"
   },
-  n5k: {
+  n518: {
     who: "Scarlett",
-    text: "Tella, por favor, confía en mí. Hay una manera de salvarnos a las dos.",
+    text: "(con la voz rota) Tella, por favor. Confía en mí. Hay una manera de salvarnos las dos.",
     next: "c5"
   },
   c5: {
-    bg: "b12", cg: "cg05", who: null,
+    bg: "b12",
+    cg: "cg05",
+    left: null,
+    right: null,
+    who: null,
     text: "ELECCIÓN 5 — ¿Qué haría Scarlett?",
     choices: [
-      { t: "Aceptar la oferta de su padre para que Tella vuelva a casa.",                                    next: "f5a" },
-      { t: "Tender la mano a Tella y confiar en la magia de Caraval, aunque no haya garantías.",             next: "g5" },
-      { t: "Suplicar a Legend que detenga el juego.",                                                        next: "f5c" }
+      { t: "Aceptar la oferta de su padre para que Tella vuelva a casa.", next: "f5a" },
+      { t: "Tender la mano a Tella y confiar en la magia de Caraval, aunque no haya garantías.", next: "g5_1" },
+      { t: "Suplicar a Legend que detenga el juego.", next: "f5c" }
     ]
   },
   f5a: {
-    fail: true, cg: null, bg: "b12", left: "s04", right: "g02",
-    text: "El Gobernador sonríe con frialdad y extiende la mano enguantada. La jaula vuelve a cerrarse.",
+    bg: "b12",
+    cg: null,
+    left: "s04",
+    right: "g02",
+    fail: true,
+    text: "El gobernador sonríe con frialdad y extiende la mano enguantada. La jaula vuelve a cerrarse.",
     moral: "Scarlett prefería morir antes que volver a ser su prisionera.",
     retry: "c5"
   },
   f5c: {
-    fail: true, cg: null, bg: "b12", left: "s04", right: "l06",
+    bg: "b12",
+    cg: null,
+    left: "s04",
+    right: "l06",
+    fail: true,
     text: "Legend ladea la cabeza, divertido, y no mueve un dedo.",
-    moral: "Rogarle a un mentiroso es perder el juego.",
+    moral: "Rogar a un mentiroso es perder el juego.",
     retry: "c5"
   },
-  g5: {
-    cg: null, bg: "b12", left: "s07", right: "t04", who: null,
-    text: "Scarlett extiende el brazo. Tella da un paso hacia atrás. El mundo se detiene.",
-    next: "g5b"
+  g5_1: {
+    bg: "b12",
+    cg: null,
+    left: "s07",
+    right: "t04",
+    who: null,
+    text: "Scarlett extiende el brazo, con la mano limpia de sangre. El mundo se detiene.",
+    next: "g5_2"
   },
-  g5b: {
-    who: "Scarlett",
-    text: "Si las dos creemos que la magia existe... existe.",
-    next: "g5c"
+  g5_2: {
+    cg: "cg05",
+    left: null,
+    right: null,
+    who: null,
+    text: "Tella le lanza un beso con dedos temblorosos y da un paso hacia atrás.",
+    next: "g5_3"
   },
-  g5c: {
-    cg: "cg06", who: null, flash: "white",
-    text: "Tella cae. Scarlett corre escaleras abajo, abre el pecho al miedo y se muerde el dedo. Cae de rodillas junto a su hermana y le acerca la sangre a los labios.",
-    next: "g5d"
-  },
-  g5d: {
-    who: "Scarlett",
-    text: "Tella, bebe. Tú misma me dijiste que había algo más en la vida.",
-    next: "g5e"
-  },
-  g5e: {
-    cg: null, bg: "b13", left: "s04", right: "t06", who: null, flash: "gold", sfx: "aplausos y fuegos artificiales",
-    text: "Pausa. Las luces del castillo parpadean. Sale el sol. Aplausos del público de Caraval, fuegos artificiales.",
-    next: "g5f"
-  },
-  g5f: {
+  g5_3: {
     who: "Tella",
-    text: "Scar... ¿qué día es hoy?",
-    next: "g5g"
+    text: "Perdóname. Te quiero.",
+    next: "g5_4"
   },
-  g5g: {
-    who: "Scarlett", clue: 5,
-    text: "El último. Y lo hemos ganado.",
+  g5_4: {
+    who: null,
+    flash: "white",
+    text: "Tella cae. Silencio. Scarlett grita.",
+    next: "g5_5"
+  },
+  g5_5: {
+    bg: "b13",
+    cg: null,
+    left: "s04",
+    right: "t05",
+    who: null,
+    text: "Scarlett llega corriendo a la calle. Tella yace inmóvil entre los pétalos. Scarlett se arrodilla.",
+    next: "g5_6"
+  },
+  g5_6: {
+    left: "s08",
+    who: null,
+    text: "Scarlett recuerda que en Caraval una gota de sangre es un día de vida. Recuerda que Tella no es una intérprete: si muere, se queda muerta. Y recuerda la quinta pista: un salto de fe.",
+    next: "g5_7"
+  },
+  g5_7: {
+    cg: "cg06",
+    left: null,
+    right: null,
+    who: "Scarlett",
+    text: "Si Caraval es real, si la magia existe de verdad… (se muerde el dedo y acerca la sangre a los labios de Tella) Tella, bebe. Tú me dijiste que había algo más en la vida.",
+    next: "g5_8"
+  },
+  g5_8: {
+    bg: "b13",
+    cg: null,
+    left: "s04",
+    right: "t06",
+    who: null,
+    flash: "gold",
+    sfx: "aplausos y fuegos artificiales",
+    text: "Pausa. Las luces del castillo parpadean. Sale el sol. Aplausos del público de Caraval y fuegos artificiales en el cielo.",
+    next: "g5_9"
+  },
+  g5_9: {
+    who: "Tella",
+    text: "(incorporándose, aturdida) Scar… ¿qué día es hoy?",
+    next: "g5_10"
+  },
+  g5_10: {
+    left: "s05",
+    who: "Scarlett",
+    text: "(llorando y riendo) El último. Y lo hemos ganado.",
+    next: "g5_11"
+  },
+  g5_11: {
+    who: null,
+    clue: 5,
+    text: "Todas las pistas están resueltas. La quinta, un salto de fe, era la que Scarlett llevaba siete años esperando dar.",
     next: "fin1"
   },
-
-  /* ============================ FINAL ============================ */
   fin1: {
-    bg: "b14", cg: null, pal: "final", left: null, right: null, who: null,
-    text: "Caraval termina cada año con un deseo. Pero este año, el premio es distinto.",
+    bg: "b14",
+    cg: null,
+    pal: "final",
+    left: null,
+    right: null,
+    who: null,
+    text: "El juego ha terminado oficialmente al amanecer. En Caraval, los intérpretes que mueren durante el juego regresan cuando acaba. Pero las personas corrientes, no.",
     next: "fin2"
   },
   fin2: {
-    cg: "cg07", who: null,
-    text: "Entran Rupert, Aiko, Nigel, Jovan, Tella, Scarlett y Julián. Legend aparece al fondo, apoyado en una columna, con media sonrisa.",
+    who: null,
+    text: "Por eso Scarlett sabe que lo que ha hecho esta noche, con su sangre y su fe, ha sido de verdad.",
     next: "fin3"
   },
   fin3: {
-    who: "Tella",
-    text: "Ahora que hemos jugado, hay que celebrarlo. ¡Un pastel!",
+    left: "s05",
+    right: "t03",
+    who: null,
+    text: "Scarlett entra en la sala con un vestido nuevo. Todos la aplauden. Tella corre a abrazarla.",
     next: "fin4"
   },
   fin4: {
-    cg: null, left: null, right: "r03", who: "Rupert",
-    text: "Para quien ha cruzado las cinco noches. Y ha acertado como lo habría hecho Scarlett.",
+    right: "t02",
+    who: "Tella",
+    text: "(mirándola de arriba abajo) ¡Madre del amor hermoso, qué guapa! Y no tienes que explicarme nada de Julián. Jamás hubo nada entre nosotros. Dante me lo contó todo.",
     next: "fin5"
   },
   fin5: {
-    right: null, who: null,
-    text: "Sobre el carrito, una gran tarta de chocolate empapada en vino, con rosas rojas y blancas de azúcar. En la cobertura, letras doradas: ¡FELIZ CUMPLEAÑOS, {n}!",
-    next: "cake"
+    who: "Scarlett",
+    text: "(roja como una amapola) Tella…",
+    next: "fin6"
   },
-
-  cake: {
-    type: "cake",
-    hint: [
-      "Aiko: «Pide un deseo, {n}. Pero recuerda: dilo en voz baja.»",
-      "Acerca el cursor a las llamas… y cuando quieras, sopla."
-    ],
-    after: "fin6"
-  },
-
   fin6: {
-    cg: "cg07", who: "Nigel", sfx: "campanillas",
-    text: "Yo ya veo tu futuro. Va a estar lleno de tarta.",
+    cg: "cg07",
+    left: null,
+    right: null,
+    who: null,
+    text: "Julián, vivo, con la herida casi cerrada, se acerca. Detrás de él, Dante, con dos chicas del brazo, y Aiko, con su cuaderno.",
     next: "fin7"
   },
   fin7: {
     who: "Julián",
-    text: "Y de aventuras.",
+    text: "Algunos de los que mueren aquí regresan, Crimson. Siento no habértelo contado antes. No todo lo que te dije era mentira.",
     next: "fin8"
   },
   fin8: {
-    who: "Legend",
-    text: "Felicidades. Has jugado mejor que la mayoría. Recuerda, solo es un juego... pero este lo ganaste tú.",
+    who: "Scarlett",
+    text: "Eso me pareció.",
     next: "fin9"
   },
   fin9: {
-    cg: null, bg: "b14", left: "s05", right: null, who: "Scarlett",
-    text: "Gracias por jugar con nosotras, {n}. Ojalá este año tenga la mitad de magia que estas cinco noches.",
+    who: "Aiko",
+    text: "(guiñándole un ojo) Te lo dije: dilo siempre que sí.",
+    next: "fin10"
+  },
+  fin10: {
+    who: "Nigel",
+    text: "(sentado junto a un sauce) Yo ya sabía cómo iba a acabar. El futuro lo ve todo.",
+    next: "fin11"
+  },
+  fin11: {
+    who: "Rupert",
+    text: "(empujando un carrito cubierto con un paño rojo) Y ahora, la sorpresa. Una tarta para quien ha acompañado a la señorita Dragna en estas cinco noches.",
+    next: "fin12"
+  },
+  fin12: {
+    bg: "b14",
+    cg: null,
+    right: "r03",
+    who: null,
+    text: "Rupert retira el paño. Sobre el carrito, una gran tarta de chocolate empapada en vino, decorada con rosas rojas y blancas de azúcar. Sobre ella, letras doradas: ¡FELIZ CUMPLEAÑOS, {n}!",
+    next: "fin13"
+  },
+  fin13: {
+    right: "jo1",
+    who: null,
+    text: "Velas que se encienden solas, con llama azul. Jovan, montada en su monociclo, da vueltas alrededor de la tarta.",
+    next: "fin14"
+  },
+  fin14: {
+    who: "Jovan",
+    text: "¡Pide un deseo, {n}! Dilo en voz baja, que Legend escucha todo lo que se dice en Caraval.",
+    next: "cake"
+  },
+  cake: {
+    type: "cake",
+    hint: ["Jovan: «¡Pide un deseo, {n}! Dilo en voz baja, que Legend escucha todo lo que se dice en Caraval.»", "Acerca el cursor a las llamas… y cuando quieras, sopla."],
+    after: "fin_1"
+  },
+  fin_1: {
+    bg: "b14",
+    cg: null,
+    left: null,
+    right: "l06",
+    who: null,
+    sfx: "campanillas",
+    text: "Legend aparece en el fondo, apoyado en una columna. No sonríe del todo. Tampoco frunce el ceño.",
+    next: "fin_2"
+  },
+  fin_2: {
+    who: "Legend",
+    text: "Has jugado mejor que casi todos. Te agradezco que hayas escuchado a Scarlett. Y que hayas confiado en ella cuando nadie más lo hizo.",
+    next: "fin_3"
+  },
+  fin_3: {
+    right: "l01",
+    who: "Legend",
+    text: "Recuerda, solo es un juego… (una pausa) …pero este lo ganaste tú.",
+    next: "fin_4"
+  },
+  fin_4: {
+    left: "s05",
+    right: null,
+    who: "Scarlett",
+    text: "(mirando a cámara, con calidez) Gracias por acompañarme, {n}. Hace cinco noches yo solo quería llegar a salvo a una boda. Ahora sé que también quiero decidir. Feliz cumpleaños.",
     next: "end"
   },
-
-  end: { type: "end" }
+  end: {
+    type: "end"
+  }
 };

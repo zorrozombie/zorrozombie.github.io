@@ -4,15 +4,25 @@
   /* ============================================================
      CONFIGURACIÓN Y UTILIDADES
      ============================================================ */
+  const USER_CFG = window.CONFIG || {};
   const C = Object.assign({
-    nombre: '', de: '', edad: 5, petalos: 3, mensajeFinal: [],
+    nombre: 'Estela', creadoPor: '', de: '', edad: 5, petalos: 3, mensajeFinal: [],
     imageBase: 'assets/img/', bgExt: ['webp', 'jpg', 'png'], charExt: ['png', 'webp'],
     alias: {}, placeholders: true, marcoDialogo: false, velocidad: 24, musica: ''
-  }, window.CONFIG || {});
+  }, USER_CFG);
+  const TARTA_DEF = {
+    modo: 'auto',
+    nombre: { mostrar: true, x: 50, y: 56, ancho: 34, rotacion: 0, color: '#f7d98a' },
+    velas: [], zoomMovil: 1.9, foco: 50
+  };
+  C.tarta = Object.assign({}, TARTA_DEF, USER_CFG.tarta || {});
+  C.tarta.nombre = Object.assign({}, TARTA_DEF.nombre, (USER_CFG.tarta && USER_CFG.tarta.nombre) || {});
 
   const qs = new URLSearchParams(location.search);
-  const PREFILL = (qs.get('nombre') || (C.nombre !== 'NOMBRE' ? C.nombre : '') || '').slice(0, 24);
-  let NAME = PREFILL || 'Invitado';
+  const DEBUG = qs.has('debug');
+  const DEFAULT_NAME = (C.nombre && C.nombre !== 'NOMBRE') ? C.nombre : 'Estela';
+  const PREFILL = (qs.get('nombre') || DEFAULT_NAME).slice(0, 24);
+  let NAME = PREFILL;
 
   const STORY = window.STORY, A = window.ASSETS, CLUES = window.CLUES, NIGHTS = window.NIGHTS;
   const SAVE_KEY = 'caraval-cinco-noches-save';
@@ -29,10 +39,10 @@
     bases.forEach((b) => list.forEach((e) => out.push(C.imageBase + b + '.' + e)));
     return out;
   }
-  function loadFirstUrl(urls, ok) {
+  function loadFirstUrl(urls, ok, fail) {
     let i = 0;
     (function next() {
-      if (i >= urls.length) return;
+      if (i >= urls.length) { if (fail) fail(); return; }
       const u = urls[i++];
       const img = new Image();
       img.onload = () => ok(u, img);
@@ -276,7 +286,7 @@
     });
     box.appendChild(f);
     box.hidden = false;
-    setTimeout(() => inp.focus(), 60);
+    setTimeout(() => { inp.focus(); inp.select(); }, 60);
   }
 
   /* ============================================================
@@ -473,7 +483,7 @@
   $('#btn-start').addEventListener('click', () => {
     clearSave();
     state = freshState();
-    NAME = PREFILL || 'Invitado';
+    NAME = PREFILL;
     renderState();
     startMusic();
     overlay = 'game';
@@ -533,7 +543,8 @@
     const msg = $('#end-msg');
     msg.innerHTML = '';
     (C.mensajeFinal || []).forEach((t) => { const p = document.createElement('p'); p.textContent = sub(t); msg.appendChild(p); });
-    $('#end-sign').textContent = C.de ? '— ' + C.de : '';
+    const creator = C.creadoPor || C.de;
+    $('#end-sign').textContent = creator ? 'Juego creado por ' + creator : '';
     $('#end').hidden = false;
     burst(180);
     stopEndBursts();
@@ -627,7 +638,11 @@
     candles.forEach((k, i) => { k.igniteAt = t0 + 500 + i * 230; });
   }
 
+  let cakeWait = 0;
   function startCake(node) {
+    // si las imágenes de la tarta aún se están cargando, espera un momento (máx. 3 s)
+    if (!(CAKEIMG.litDone && CAKEIMG.offDone) && cakeWait++ < 25) { setTimeout(() => startCake(node), 120); return; }
+    cakeWait = 0;
     overlay = 'cake';
     $('#ui').hidden = true;
     $('#end').hidden = true;
@@ -636,16 +651,21 @@
     updateHud();
     const sc = $('#cake-scene');
     sc.hidden = false; sc.classList.remove('fade');
-    resizeCake(); makeCandles();
-    blowing = false; finished = false; smoke = [];
+    resizeCake();
+    cakeImgOn = useCakeImage();
+    if (cakeImgOn) { candles = []; setupImgCandles(); } else makeCandles();
+    blowing = false; finished = false; smoke = []; smokeImg = []; cakeMix = 0; cakeT0 = performance.now();
     mouse.active = false; mouse.x = mouse.y = -999;
     cakeOn = true;
     const hint = $('#cake-hint');
-    hint.textContent = sub(((node && node.hint) || ['Acerca el cursor a las llamas… y cuando quieras, sopla.']).join('\n'));
+    const hintLines = ((node && node.hint) || ['Acerca el cursor a las llamas… y cuando quieras, sopla.']).slice();
+    if (cakeImgOn && hintLines.length > 1) hintLines[hintLines.length - 1] = 'Cuando quieras, sopla.';
+    hint.textContent = sub(hintLines.join('\n'));
     hint.classList.remove('gone');
     const b = $('#blow');
     b.classList.remove('gone'); b.disabled = true;
-    setTimeout(() => { if (cakeOn && !blowing) b.disabled = false; }, 500 + candles.length * 230 + 500);
+    const wait = cakeImgOn ? 1000 : 500 + candles.length * 230 + 500;
+    setTimeout(() => { if (cakeOn && !blowing) b.disabled = false; }, wait);
   }
 
   /* ----- Interacción ----- */
@@ -669,8 +689,13 @@
     if (blowing || !cakeOn) return;
     blowing = true;
     gustT0 = performance.now();
-    candles.forEach((k, i) => { k.outAt = gustT0 + 380 + i * 170 + rand(0, 90); });
-    lastOut = Math.max.apply(null, candles.map((k) => k.outAt));
+    if (cakeImgOn) {
+      imgCandles.forEach((k, i) => { k.outAt = gustT0 + 650 + i * 140 + rand(0, 80); });
+      lastOut = gustT0 + 650 + 900;   // fin del fundido a la imagen de velas apagadas
+    } else {
+      candles.forEach((k, i) => { k.outAt = gustT0 + 380 + i * 170 + rand(0, 90); });
+      lastOut = Math.max.apply(null, candles.map((k) => k.outAt));
+    }
     $('#cake-hint').classList.add('gone');
     $('#blow').classList.add('gone'); $('#blow').disabled = true;
     whoosh();
@@ -882,7 +907,7 @@
     c.shadowBlur = 0; c.shadowColor = 'transparent';
   }
 
-  function cakeStep(t, dt) {
+  function cakeStepCode(t, dt) {
     const f = dt / 16.67;
     mouse.vx *= Math.pow(0.9, f); mouse.vy *= Math.pow(0.9, f);
     candles.forEach((k) => updateFlame(k, t, dt));
@@ -934,8 +959,170 @@
     }
   }
 
+  /* ============================================================
+     TARTA CON IMÁGENES
+       cg/cg08      = tarta con las velas encendidas
+       cg/cg08_off  = la misma tarta con las velas apagadas (opcional)
+     El nombre se escribe por código sobre la imagen.
+     ============================================================ */
+  const CAKEIMG = { lit: null, off: null, back: null };
+  let cakeImgOn = false, cakeMix = 0, cakeT0 = 0, imgCandles = [], smokeImg = [];
+  const CAKE_FONT = '"Cinzel Decorative", Georgia, serif';
+
+  function loadCakeImages() {
+    loadFirstUrl(urlsFor(['cg/cg08'], exts(C.bgExt)), (u, img) => {
+      CAKEIMG.lit = img;
+      const t = document.createElement('canvas');   // versión minúscula para el fondo desenfocado
+      t.width = 32; t.height = Math.max(8, Math.round(32 * img.naturalHeight / img.naturalWidth));
+      t.getContext('2d').drawImage(img, 0, 0, t.width, t.height);
+      CAKEIMG.back = t;
+      CAKEIMG.litDone = true;
+    }, () => { CAKEIMG.litDone = true; });
+    loadFirstUrl(urlsFor(['cg/cg08_off'], exts(C.bgExt)),
+      (u, img) => { CAKEIMG.off = img; CAKEIMG.offDone = true; },
+      () => { CAKEIMG.offDone = true; });
+  }
+  function useCakeImage() { return !!CAKEIMG.lit && C.tarta.modo !== 'codigo'; }
+  function setupImgCandles() { imgCandles = (C.tarta.velas || []).map((v) => ({ x: v.x, y: v.y, outAt: 0, done: false })); }
+
+  // Calcula dónde se dibuja la imagen (entera en horizontal; ampliada en móvil vertical)
+  function imgRect(img, W, H) {
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    const sContain = Math.min(W / iw, H / ih), sCover = Math.max(W / iw, H / ih);
+    const portrait = W / H < 1;
+    const s = Math.min(sContain * (portrait ? C.tarta.zoomMovil : 1), sCover);
+    const dw = iw * s, dh = ih * s;
+    let left = (W - dw) / 2;
+    if (dw > W) left = clamp(W / 2 - (portrait ? C.tarta.foco / 100 : 0.5) * dw, W - dw, 0);
+    return { left, top: (H - dh) / 2, dw, dh };
+  }
+
+  function drawNameOnCake(c, r) {
+    const cfg = C.tarta.nombre;
+    if (!cfg.mostrar) return;
+    const txt = '¡Feliz cumpleaños, ' + NAME + '!';
+    c.save();
+    c.translate(r.left + cfg.x / 100 * r.dw, r.top + cfg.y / 100 * r.dh);
+    c.rotate((cfg.rotacion || 0) * Math.PI / 180);
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    fitText(c, txt, cfg.ancho / 100 * r.dw, Math.max(14, r.dw * 0.05), CAKE_FONT);
+    c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = r.dw * 0.004; c.shadowOffsetY = r.dw * 0.0015;
+    c.fillStyle = cfg.color || '#f7d98a';
+    c.fillText(txt, 0, 0);
+    c.restore();
+  }
+
+  function spawnSmokeImg(px, py, dw) {
+    const u = dw / 1000;
+    for (let i = 0; i < 12; i++) {
+      smokeImg.push({ x: px + rand(-1, 1) * u, y: py + rand(-2, 2) * u, vx: rand(0.1, 0.6) * u, vy: -rand(0.5, 1.1) * u, life: 1 + i * 0.01, size: rand(2.5, 4.5) * u, u, dr: rand(0, 6.28) });
+    }
+  }
+
+  function finishCake() {
+    finished = true;
+    if (cakeReplay) {
+      setTimeout(() => { if (cakeOn) { cakeReplay = false; showEnd(); } }, 950);
+    } else {
+      $('#cake-scene').classList.add('fade');
+      setTimeout(() => { if (cakeOn) goto((STORY.cake && STORY.cake.after) || 'end'); }, 950);
+    }
+  }
+
+  function cakeStep(t, dt) { if (cakeImgOn) cakeStepImg(t, dt); else cakeStepCode(t, dt); }
+
+  function cakeStepImg(t, dt) {
+    const f = dt / 16.67;
+    const c = cc, W = cv.width, H = cv.height, img = CAKEIMG.lit;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, W, H);
+    if (CAKEIMG.back) { c.imageSmoothingEnabled = true; c.drawImage(CAKEIMG.back, 0, 0, W, H); }
+    c.fillStyle = 'rgba(6,3,22,.5)'; c.fillRect(0, 0, W, H);
+    const r = imgRect(img, W, H);
+    const fadeIn = clamp((t - cakeT0) / 900, 0, 1);
+    if (blowing) cakeMix = clamp((t - gustT0 - 650) / 900, 0, 1);
+
+    c.globalAlpha = fadeIn;
+    c.drawImage(img, r.left, r.top, r.dw, r.dh);
+    if (cakeMix > 0) {
+      if (CAKEIMG.off) { c.globalAlpha = fadeIn * cakeMix; c.drawImage(CAKEIMG.off, r.left, r.top, r.dw, r.dh); }
+      else { c.globalAlpha = 1; c.fillStyle = 'rgba(6,3,22,' + (0.55 * cakeMix).toFixed(3) + ')'; c.fillRect(r.left, r.top, r.dw, r.dh); }
+    }
+    c.globalAlpha = 1;
+
+    // brillo que parpadea y humo en cada mecha (solo si configuras tarta.velas)
+    const flick = 1 + 0.12 * Math.sin(t * 0.02 * (blowing ? 3 : 1)) + 0.08 * Math.sin(t * 0.053);
+    c.globalCompositeOperation = 'lighter';
+    imgCandles.forEach((k) => {
+      const px = r.left + k.x / 100 * r.dw, py = r.top + k.y / 100 * r.dh;
+      if (!k.done && blowing && t >= k.outAt) { k.done = true; spawnSmokeImg(px, py, r.dw); }
+      if (!k.done) {
+        const rad = r.dw * 0.09, a = (0.26 * flick * fadeIn).toFixed(3);
+        const g = c.createRadialGradient(px, py, 1, px, py, rad);
+        g.addColorStop(0, 'rgba(255,170,70,' + a + ')'); g.addColorStop(1, 'rgba(255,90,30,0)');
+        c.fillStyle = g; c.fillRect(px - rad, py - rad, rad * 2, rad * 2);
+      }
+    });
+    c.globalCompositeOperation = 'source-over';
+
+    for (let i = smokeImg.length - 1; i >= 0; i--) {
+      const p = smokeImg[i];
+      p.x += p.vx + Math.sin(t * 0.004 + p.dr) * 0.25 * p.u * f;
+      p.y += p.vy * f; p.size += 0.09 * p.u * f; p.life -= 0.0075 * f;
+      if (p.life <= 0) { smokeImg.splice(i, 1); continue; }
+      const a = clamp(p.life, 0, 1) * 0.22;
+      const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 2);
+      g.addColorStop(0, 'rgba(220,220,232,' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(220,220,232,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, p.size * 2, 0, 6.2832); c.fill();
+    }
+
+    drawNameOnCake(c, r);
+
+    if (DEBUG) {   // ?debug=1 → rejilla del 10 % para colocar el nombre y las velas
+      c.save();
+      c.strokeStyle = 'rgba(255,255,255,.3)'; c.fillStyle = '#fff'; c.lineWidth = 1;
+      c.font = Math.max(10, Math.round(r.dw * 0.014)) + 'px monospace';
+      for (let p = 0; p <= 100; p += 10) {
+        const x = r.left + p / 100 * r.dw, y = r.top + p / 100 * r.dh;
+        c.beginPath(); c.moveTo(x, r.top); c.lineTo(x, r.top + r.dh); c.moveTo(r.left, y); c.lineTo(r.left + r.dw, y); c.stroke();
+        c.fillText(p, x + 3, r.top + 14); c.fillText(p, r.left + 3, y - 3);
+      }
+      c.restore();
+    }
+
+    if (blowing && !finished && t > lastOut + 1500) finishCake();
+  }
+
+  function downloadCanvas(cnv) {
+    try {
+      cnv.toBlob((blob) => {
+        if (!blob) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'tarta-' + NAME.replace(/[^\wÁÉÍÓÚÜÑáéíóúüñ-]+/g, '_') + '.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      }, 'image/png');
+    } catch (e) {
+      alert('No se pudo guardar la imagen. Si las imágenes están en otro dominio, ese servidor debe permitir CORS.');
+    }
+  }
+
+  function saveCakePngImg() {
+    const img = CAKEIMG.lit;
+    const sc = Math.min(1, 1800 / img.naturalWidth);
+    const W = Math.round(img.naturalWidth * sc), H = Math.round(img.naturalHeight * sc);
+    const cnv = document.createElement('canvas');
+    cnv.width = W; cnv.height = H;
+    const c = cnv.getContext('2d');
+    c.drawImage(img, 0, 0, W, H);
+    drawNameOnCake(c, { left: 0, top: 0, dw: W, dh: H });
+    downloadCanvas(cnv);
+  }
+
   /* ----- Guardar la tarta como imagen ----- */
   function saveCakePng() {
+    if (useCakeImage()) { saveCakePngImg(); return; }
     try {
       if (!candles.length) makeCandles();
       const W = 1200, H = 900, cnv = document.createElement('canvas');
@@ -984,10 +1171,24 @@
   }
   window.addEventListener('resize', () => { resizeFx(); if (cakeOn) resizeCake(); });
 
-  resizeFx(); initSparks(); loadUi();
+  resizeFx(); initSparks(); loadUi(); loadCakeImages();
   state.bg = 'b01';
   setBg('b01');
   requestAnimationFrame(frame);
+
+  // iPhone: cuando sale el teclado (al escribir el nombre) la pantalla del juego
+  // se ajusta al área visible para que el campo no quede tapado.
+  if (window.visualViewport) {
+    const g = $('#game'), vv = window.visualViewport;
+    const fit = () => {
+      if (vv.scale > 1.02) { g.style.height = ''; g.style.top = ''; return; }
+      g.style.height = vv.height + 'px';
+      g.style.top = vv.offsetTop + 'px';
+    };
+    vv.addEventListener('resize', fit);
+    vv.addEventListener('scroll', fit);
+    fit();
+  }
 
   // Atajo para probar escenas:  ?ir=c3   ?ir=fin5   ?ir=cake
   const jump = qs.get('ir');
