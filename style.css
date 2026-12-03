@@ -35,11 +35,16 @@ input { font: inherit; }
 }
 
 /* ---------- Fondos y CG ---------- */
+#game { --bgblur: 0px; --bgdim: 1; --bgscale: 1; }
+/* Con personajes en escena el fondo se difumina y oscurece un poco para que ellos destaquen */
+#game.has-chars { --bgblur: 3.5px; --bgdim: .8; --bgscale: 1.05; }
 .layer {
   position: absolute; inset: 0;
-  background-size: cover; background-position: center;
+  background-size: cover; background-position: center center; background-repeat: no-repeat;
   opacity: 0;
-  transition: opacity 1.1s ease, filter .6s ease;
+  filter: blur(var(--bgblur)) brightness(var(--bgdim));
+  transform: scale(var(--bgscale));
+  transition: opacity 1.1s ease, filter .6s ease, transform .6s ease;
 }
 #cg { z-index: 3; transition: opacity .8s ease, filter .6s ease; }
 .layer[data-label]::after {
@@ -80,8 +85,9 @@ input { font: inherit; }
 #game.fail #vignette {
   background: radial-gradient(ellipse at center, rgba(90, 0, 30, .18) 35%, rgba(130, 0, 45, .78));
 }
-#game.fail .layer { filter: saturate(.55) hue-rotate(-15deg); }
-#game.bw .layer, #game.bw #chars { filter: grayscale(1) contrast(1.1); }
+#game.fail .layer { filter: saturate(.55) hue-rotate(-15deg) blur(var(--bgblur)) brightness(var(--bgdim)); }
+#game.bw .layer { filter: grayscale(1) contrast(1.1) blur(var(--bgblur)) brightness(var(--bgdim)); }
+#game.bw #chars { filter: grayscale(1) contrast(1.1); }
 
 /* Destellos de sinestesia */
 #flash { position: absolute; inset: 0; pointer-events: none; z-index: 7; opacity: 0; }
@@ -97,20 +103,37 @@ input { font: inherit; }
 /* ---------- Personajes ---------- */
 #chars { position: absolute; inset: 0; pointer-events: none; z-index: 5; transition: opacity .6s ease, filter .6s ease; }
 #game.cg-on #chars { opacity: 0; }
+/* Cada personaje ocupa una mitad de la pantalla y su altura es un % de la pantalla:
+   al achicar la ventana el sprite NO se encoge, se recorta por los lados si hace falta.
+   Si solo hay uno, se centra (clase .solo). */
 .char {
   position: absolute; bottom: 0;
-  height: 84%; width: min(38vw, 540px);
+  height: 88%; width: 44%;
   display: flex; align-items: flex-end; justify-content: center;
-  opacity: 0; transform: translateY(26px);
-  transition: opacity .6s ease, transform .6s ease;
+  opacity: 0; transform: translateY(26px); transform-origin: 50% 100%;
+  transition: opacity .6s ease, transform .5s ease, filter .5s ease, width .6s ease, left .6s ease, right .6s ease;
 }
 .char.show { opacity: 1; transform: none; }
+.char.show.speaking { transform: scale(1.07); z-index: 2; }
+.char.show.dim { transform: scale(.94); filter: brightness(.58) saturate(.8); }
 .char.ghost.show { opacity: .55; filter: blur(1px) saturate(.6); }
-#char-left { left: 3%; }
-#char-right { right: 3%; }
-.sprite { position: relative; height: 100%; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
-.sprite img { max-height: 100%; max-width: 100%; object-fit: contain; filter: drop-shadow(0 10px 30px rgba(0, 0, 0, .6)); }
-.sprite.ph svg { height: 92%; opacity: .5; }
+#char-left { left: 4%; }
+#char-right { right: 4%; }
+#chars.solo .char { width: 100%; }
+#chars.solo #char-left { left: 0; }
+#chars.solo #char-right { right: 0; }
+.sprite { position: relative; height: 100%; flex: none; display: flex; align-items: flex-end; justify-content: center; }
+.sprite img {
+  display: block; flex: none; height: 100%; width: auto; max-width: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, .6));
+  transition: filter .4s ease;
+}
+/* Quien habla: más grande, delante, con un halo dorado que sigue su silueta */
+.char.speaking .sprite img {
+  filter: drop-shadow(0 0 2px rgba(255, 232, 170, .95)) drop-shadow(0 0 20px rgba(246, 196, 109, .8)) drop-shadow(0 12px 26px rgba(0, 0, 0, .55));
+}
+.sprite.ph svg { height: 100%; width: auto; opacity: .5; display: block; }
 .sprite.ph span {
   position: absolute; top: 40%; left: 0; right: 0; text-align: center;
   font: 12px/1.3 ui-monospace, Menlo, Consolas, monospace;
@@ -222,7 +245,10 @@ input { font: inherit; }
   font-family: 'Cinzel Decorative', serif; font-weight: 700;
   font-size: clamp(13px, 2vw, 17px);
   background: linear-gradient(135deg, #f2c46d, #c98a2e); color: #2a1030;
+  transition: box-shadow .3s ease;
 }
+/* El nombre de quien habla se ilumina con el color de su personaje */
+#speaker[style*="--sc"] { box-shadow: 0 0 0 2px var(--sc), 0 0 16px 2px var(--sc); }
 #text { font-size: clamp(18px, 2.6vw, 26px); line-height: 1.45; margin-top: 4px; white-space: pre-line; }
 #dialog.narr #text { font-style: italic; color: #ecdcc0; }
 #next-hint { position: absolute; right: 18px; bottom: 8px; color: var(--gold); animation: bob 1s ease-in-out infinite; }
@@ -309,6 +335,10 @@ input { font: inherit; }
   filter: drop-shadow(0 6px 24px rgba(255, 120, 150, .35));
 }
 .sub { font-size: clamp(20px, 3.4vw, 32px); font-style: italic; color: #f3dfc3; }
+.dedication {
+  font-size: clamp(18px, 3vw, 28px); font-style: italic; color: var(--gold2);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .7); margin-top: 2px;
+}
 .title-buttons, .end-buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 10px; }
 .small { font-size: clamp(13px, 1.8vw, 16px); opacity: .65; margin-top: 8px; }
 
@@ -367,9 +397,6 @@ input { font: inherit; }
 
 /* ---------- Móvil ---------- */
 @media (max-width: 700px) {
-  .char { width: 64vw; height: 62%; }
-  #char-left { left: -10%; }
-  #char-right { right: -10%; }
   #hud { gap: 8px; }
   #night-label { display: none; }
   #chapter { top: 20%; }
@@ -380,9 +407,13 @@ input { font: inherit; }
   #end, #title, #post { padding: max(20px, env(safe-area-inset-top)) 18px max(20px, env(safe-area-inset-bottom)); }
 }
 
-/* Ilustraciones CG 16:9 en pantallas verticales: se muestran enteras, no recortadas */
+/* Pantallas verticales (móvil): personajes grandes, cada uno en su mitad y recortados por el borde;
+   las ilustraciones CG 16:9 se muestran enteras, no recortadas */
 @media (max-aspect-ratio: 1/1) {
   #cg { background-size: contain; background-repeat: no-repeat; background-position: center 34%; }
+  .char { height: 72%; width: 54%; }
+  #char-left { left: -4%; }
+  #char-right { right: -4%; }
 }
 
 /* Dedos: botones cómodos de pulsar (mínimo 44 px, como pide Apple) */
@@ -401,9 +432,9 @@ input { font: inherit; }
   #speaker { top: -14px; font-size: 12px; padding: 3px 14px; }
   #choices { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 6px; }
   .choice { width: calc(50% - 6px); min-height: 0; padding: 8px 12px; font-size: clamp(13px, 2.2vw, 16px); }
-  .char { height: 70%; width: min(30vw, 360px); }
-  #char-left { left: 2%; }
-  #char-right { right: 2%; }
+  .char { height: 82%; width: 40%; }
+  #char-left { left: 4%; }
+  #char-right { right: 4%; }
   #night-label { display: block; }
   #chapter { top: 14%; font-size: clamp(18px, 4vw, 32px); }
   .clue-card { min-height: 0; padding: 18px 22px; gap: 8px; }

@@ -87,6 +87,8 @@ El botón «Guardar la tarta como imagen» genera un PNG (`tarta-NOMBRE.png`). C
 |---|---|
 | `nombre` | Nombre por defecto («Estela»). También `?nombre=Otro` en la URL |
 | `creadoPor` | Se muestra al final como «Juego creado por Juan Cruz» |
+| `dedicatoria` | Sale en la pantalla de inicio: «Este juego está dedicado a Estela ♥». Vacío = oculto |
+| `fondoFoco` | Qué punto de cada fondo debe verse en pantallas estrechas (por defecto el centro). Ej.: `{ b05: "35% 50%" }` |
 | `mensajeFinal` | Lista de párrafos del mensaje final |
 | `edad` | Número de velas de la tarta por código (1–12) |
 | `petalos` | Pétalos de toda la partida (3) |
@@ -136,6 +138,12 @@ Lista completa y nombres exactos en **IMAGENES.md**: 14 fondos, 8 CG (+`cg08_off
 - Pantallas táctiles: botones de al menos 44 px; sin zoom por doble toque; sin rebote de scroll.
 - Horizontal bajo: diálogo compacto y elecciones en dos columnas.
 - Consejo: en Safari, *Compartir → Añadir a pantalla de inicio* abre el juego a pantalla completa.
+
+### Personajes y fondos (cómo se muestran)
+- **Sin «monigote» si existe la imagen:** el sprite no aparece hasta que está cargado. Solo si la imagen no existe se dibuja la silueta de relleno. Además, el juego precarga en segundo plano todas las imágenes, en el orden de la historia.
+- **Fondo difuminado:** cuando hay personajes en pantalla el fondo se desenfoca y oscurece un poco para que ellos destaquen (se ajusta en `style.css`: `--bgblur`, `--bgdim`).
+- **Quién habla:** su sprite se agranda, pasa delante y tiene un halo dorado; el otro se atenúa y se hace más pequeño; el nombre del cuadro de diálogo se ilumina. En la narración no se resalta a nadie. El juego reconoce al hablante por el nombre (`who`) comparándolo con el nombre del personaje del sprite.
+- **Tamaño proporcional:** la altura de los personajes es un porcentaje de la pantalla, así que no se encogen al estrechar la ventana: se recortan por los lados. Un solo personaje se centra; dos, uno a cada lado.
 
 ## 10. Accesibilidad
 Texto grande (Aa), contraste alto en el diálogo, botones grandes, los efectos de sonido aparecen también como texto y el juego se maneja solo con teclado.

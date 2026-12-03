@@ -8,6 +8,7 @@
   const C = Object.assign({
     nombre: 'Estela', creadoPor: '', de: '', edad: 5, petalos: 3, mensajeFinal: [],
     imageBase: 'assets/img/', bgExt: ['webp', 'jpg', 'png'], charExt: ['png', 'webp'],
+    dedicatoria: '', fondoFoco: {},
     alias: {}, placeholders: true, marcoDialogo: false, velocidad: 24, musica: ''
   }, USER_CFG);
   const TARTA_DEF = {
@@ -73,19 +74,51 @@
      IMÁGENES: FONDOS, CG, PERSONAJES E INTERFAZ
      ============================================================ */
   let layerIdx = 0;
+  // Caché de imágenes: lo ya cargado se pinta al instante y no se pide dos veces.
+  const IMG_CACHE = {};
+  function cachedLoad(urls, cb) {            // cb(url, img)  ·  si no existe ninguna: cb(null, null)
+    const key = urls.join('|');
+    let e = IMG_CACHE[key];
+    if (!e) {
+      e = IMG_CACHE[key] = { done: false, url: null, img: null, cbs: [] };
+      const fin = () => { e.done = true; const l = e.cbs; e.cbs = []; l.forEach((f) => f(e.url, e.img)); };
+      loadFirstUrl(urls, (u, img) => { e.url = u; e.img = img; fin(); }, fin);
+    }
+    if (e.done) cb(e.url, e.img); else e.cbs.push(cb);
+  }
+  const bgUrls = (k) => { const b = ['bg/' + k]; if (C.alias && C.alias[k]) b.push(C.alias[k]); return urlsFor(b, exts(C.bgExt)); };
+  const cgUrls = (k) => urlsFor(['cg/' + k], exts(C.bgExt));
+  const charUrls = (id) => urlsFor(['char/' + id], exts(C.charExt));
+
+  // Precarga en segundo plano (en el orden de la historia) para que nada «aparezca tarde».
+  function preloadAll() {
+    const q = [], seen = {};
+    const add = (k, u) => { if (!seen[k]) { seen[k] = 1; q.push(u); } };
+    Object.keys(STORY).forEach((id) => {
+      const n = STORY[id];
+      if (n.bg) add('b' + n.bg, bgUrls(n.bg));
+      if (n.cg) add('c' + n.cg, cgUrls(n.cg));
+      if (n.left) add('s' + n.left, charUrls(n.left));
+      if (n.right) add('s' + n.right, charUrls(n.right));
+    });
+    let active = 0;
+    (function pump() {
+      while (active < 3 && q.length) { active++; cachedLoad(q.shift(), () => { active--; pump(); }); }
+    })();
+  }
+
   function setBg(key) {
     const layers = [$('#bg0'), $('#bg1')];
     const next = layers[1 - layerIdx], prev = layers[layerIdx];
     const cols = (A.bgc && A.bgc[key]) || ['#1b1035', '#3a1a4f'];
     next.style.backgroundImage = 'linear-gradient(160deg,' + cols[0] + ',' + cols[1] + ')';
+    next.style.backgroundPosition = (key && C.fondoFoco && C.fondoFoco[key]) || 'center center';
     next.removeAttribute('data-label');
     next.dataset.key = key || '';
     if (key) {
       if (C.placeholders) next.setAttribute('data-label', '[ falta imagen: bg/' + key + '.' + exts(C.bgExt)[0] + ' · ' + ((A.bg && A.bg[key]) || '') + ' ]');
-      const bases = ['bg/' + key];
-      if (C.alias && C.alias[key]) bases.push(C.alias[key]);
-      loadFirstUrl(urlsFor(bases, exts(C.bgExt)), (url) => {
-        if (next.dataset.key !== key) return;
+      cachedLoad(bgUrls(key), (url) => {
+        if (!url || next.dataset.key !== key) return;
         next.style.backgroundImage = 'url("' + url + '")';
         next.removeAttribute('data-label');
       });
@@ -103,46 +136,91 @@
     el.style.backgroundImage = 'linear-gradient(160deg,#1a0b2e,#5a1a44)';
     if (C.placeholders) el.setAttribute('data-label', '[ falta imagen: cg/' + key + '.' + exts(C.bgExt)[0] + ' · ' + ((A.cg && A.cg[key]) || '') + ' ]');
     else el.removeAttribute('data-label');
-    loadFirstUrl(urlsFor(['cg/' + key], exts(C.bgExt)), (url) => {
-      if (el.dataset.key !== key) return;
+    cachedLoad(cgUrls(key), (url) => {
+      if (!url || el.dataset.key !== key) return;
       el.style.backgroundImage = 'url("' + url + '")';
       el.removeAttribute('data-label');
     });
     el.style.opacity = 1;
   }
 
+  // Fondo ligeramente difuminado cuando hay personajes en pantalla (y no hay CG a pantalla completa)
+  function updateStage() {
+    $('#game').classList.toggle('has-chars', !!(state.left || state.right) && !state.cg);
+  }
+
   const CHAR_COLORS = { s: '#4f7fe0', t: '#e2467f', j: '#d08a3c', l: '#7a35b8', d: '#4a4a5a', a: '#2fa99f', n: '#8a5a3a', r: '#c94a4a', g: '#6a6a7a', c: '#a02a3a', p: '#9a8ab8' };
   function charColor(id) { return id.startsWith('jo') ? '#c78a3a' : (CHAR_COLORS[id[0]] || '#888'); }
 
+  // Un solo personaje en pantalla → se centra; dos → uno a cada lado
+  function updateCharLayout() {
+    const l = !!$('#char-left').dataset.id, r = !!$('#char-right').dataset.id;
+    $('#chars').classList.toggle('solo', l !== r);
+  }
+
   function setChar(slot, id) {
     const el = $('#char-' + slot);
-    el.classList.remove('show', 'ghost');
+    el.classList.remove('show', 'ghost', 'speaking', 'dim');
     el.innerHTML = '';
     el.dataset.id = id || '';
+    updateCharLayout();
     if (!id) return;
     const info = (A.poses && A.poses[id]) || [id, ''];
-    const col = charColor(id);
     const wrap = document.createElement('div');
-    wrap.className = 'sprite ph';
-    wrap.innerHTML =
-      '<svg viewBox="0 0 200 400" aria-hidden="true"><ellipse cx="100" cy="95" rx="48" ry="55" fill="' + col + '"/>' +
-      '<path d="M18 400 C18 250 60 188 100 188 C140 188 182 250 182 400 Z" fill="' + col + '"/></svg>';
-    if (C.placeholders) {
-      const sp = document.createElement('span');
-      sp.textContent = info[0] + ' · ' + info[1] + '\n[ falta: char/' + id + '.' + exts(C.charExt)[0] + ' ]';
-      wrap.appendChild(sp);
-    }
+    wrap.className = 'sprite';
     el.appendChild(wrap);
-    loadFirstUrl(urlsFor(['char/' + id], exts(C.charExt)), (url, img) => {
-      if (el.dataset.id !== id) return;
-      img.alt = info[0];
-      wrap.className = 'sprite';
-      wrap.innerHTML = '';
-      wrap.appendChild(img);
-    });
     if (id === 'p01') el.classList.add('ghost');
-    void el.offsetWidth;
-    el.classList.add('show');
+
+    const reveal = () => { void el.offsetWidth; el.classList.add('show'); applySpeaker(); };
+    // El monigote solo aparece si la imagen NO existe; si existe, se espera a tenerla lista.
+    cachedLoad(charUrls(id), (url) => {
+      if (el.dataset.id !== id) return;
+      if (!url) {
+        const col = charColor(id);
+        wrap.className = 'sprite ph';
+        wrap.innerHTML =
+          '<svg viewBox="0 0 200 400" aria-hidden="true"><ellipse cx="100" cy="95" rx="48" ry="55" fill="' + col + '"/>' +
+          '<path d="M18 400 C18 250 60 188 100 188 C140 188 182 250 182 400 Z" fill="' + col + '"/></svg>';
+        if (C.placeholders) {
+          const sp = document.createElement('span');
+          sp.textContent = info[0] + ' · ' + info[1] + '\n[ falta: char/' + id + '.' + exts(C.charExt)[0] + ' ]';
+          wrap.appendChild(sp);
+        }
+        reveal();
+        return;
+      }
+      const im = new Image();
+      im.alt = info[0]; im.draggable = false;
+      im.src = url;
+      const done = () => { if (el.dataset.id === id) { wrap.appendChild(im); reveal(); } };
+      if (im.decode) im.decode().then(done, done); else im.onload = done;
+    });
+  }
+
+  /* ---- Resaltar a quien habla ---- */
+  let curWho = null;
+  const normName = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]+/g, ' ').trim();
+  function speakerSlot(who) {
+    const w = normName(who);
+    if (!w) return null;
+    for (const slot of ['left', 'right']) {
+      const id = $('#char-' + slot).dataset.id;
+      if (!id || id === 'p01') continue;
+      const nm = normName((A.poses && A.poses[id] && A.poses[id][0]) || '');
+      if (nm && (w === nm || w.startsWith(nm + ' '))) return slot;
+    }
+    return null;
+  }
+  function applySpeaker() {
+    const slot = speakerSlot(curWho);
+    ['left', 'right'].forEach((s) => {
+      const el = $('#char-' + s);
+      el.classList.toggle('speaking', slot === s);
+      el.classList.toggle('dim', !!slot && slot !== s && !!el.dataset.id);
+    });
+    const sp = $('#speaker');
+    if (slot) sp.style.setProperty('--sc', charColor($('#char-' + slot).dataset.id));
+    else sp.style.removeProperty('--sc');
   }
 
   const UI = {};
@@ -164,6 +242,7 @@
     setCg(state.cg);
     setChar('left', state.left);
     setChar('right', state.right);
+    updateStage();
     applyPal();
     updateHud();
   }
@@ -223,6 +302,8 @@
      ============================================================ */
   function say(who, text, cb) {
     $('#ui').hidden = false;
+    curWho = who || null;
+    applySpeaker();
     const speaker = $('#speaker');
     speaker.textContent = who || '';
     speaker.style.display = who ? '' : 'none';
@@ -352,6 +433,7 @@
     if ('cg' in n && n.cg !== state.cg) { state.cg = n.cg; setCg(n.cg); }
     if ('left' in n && n.left !== state.left) { state.left = n.left; setChar('left', n.left); }
     if ('right' in n && n.right !== state.right) { state.right = n.right; setChar('right', n.right); }
+    updateStage();
     if (n.night && n.night !== state.night) { state.night = n.night; state.pal = String(n.night); applyPal(); }
     if (n.pal !== undefined && n.pal !== state.pal) { state.pal = n.pal; applyPal(); }
     if (n.start) {
@@ -1172,6 +1254,11 @@
   window.addEventListener('resize', () => { resizeFx(); if (cakeOn) resizeCake(); });
 
   resizeFx(); initSparks(); loadUi(); loadCakeImages();
+  setTimeout(preloadAll, 200);
+  (function dedication() {
+    const d = $('#dedication');
+    if (d && C.dedicatoria) { d.textContent = 'Este juego está dedicado a ' + C.dedicatoria + ' ♥'; d.hidden = false; }
+  })();
   state.bg = 'b01';
   setBg('b01');
   requestAnimationFrame(frame);

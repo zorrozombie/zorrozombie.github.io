@@ -10,6 +10,10 @@ window.CONFIG = {
   // Quién ha creado el juego (sale al final).
   creadoPor: "Juan Cruz",
 
+  // A quién está dedicado el juego. Sale en la pantalla de inicio:
+  // «Este juego está dedicado a Estela ♥». Déjalo vacío ("") para ocultarlo.
+  dedicatoria: "Estela",
+
   // Número de velas de la tarta (1 a 12). Solo se usa en la tarta dibujada por código.
   edad: 5,
 
@@ -28,6 +32,10 @@ window.CONFIG = {
   // Extensiones que probará (en este orden).
   bgExt: ["webp", "jpg", "png"],     // fondos (bg/) e ilustraciones (cg/)
   charExt: ["png", "webp"],          // sprites (char/) e interfaz (ui/)
+
+  // Punto del fondo que debe quedar visible cuando la pantalla es estrecha
+  // (por defecto el centro). Formato CSS "x y". Ejemplo: { b05: "35% 50%" }
+  fondoFoco: {},
 
   // Si te falta una imagen de fondo, usa otra en su lugar. Ejemplo:
   //   alias: { b13: "cg/cg06", b10: "bg/b09" }
