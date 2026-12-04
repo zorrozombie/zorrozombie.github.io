@@ -12,12 +12,14 @@
     alias: {}, placeholders: true, marcoDialogo: false, velocidad: 24, musica: ''
   }, USER_CFG);
   const TARTA_DEF = {
-    modo: 'auto',
-    nombre: { mostrar: true, x: 50, y: 56, ancho: 34, rotacion: 0, color: '#f7d98a' },
-    velas: [], zoomMovil: 1.9, foco: 50
+    arriba: { ancho: 72, solape: 8 },
+    velas: { cantidad: 0, x1: 16, x2: 84, y: 22, curva: 6, alto: 26 },
+    llama: { alto: 60, baja: 14 },
+    titulo: { color: '#f7d98a' }
   };
-  C.tarta = Object.assign({}, TARTA_DEF, USER_CFG.tarta || {});
-  C.tarta.nombre = Object.assign({}, TARTA_DEF.nombre, (USER_CFG.tarta && USER_CFG.tarta.nombre) || {});
+  const UT = USER_CFG.tarta || {};
+  C.tarta = {};
+  Object.keys(TARTA_DEF).forEach((k) => { C.tarta[k] = Object.assign({}, TARTA_DEF[k], UT[k] || {}); });
 
   const qs = new URLSearchParams(location.search);
   const DEBUG = qs.has('debug');
@@ -226,7 +228,7 @@
   const UI = {};
   function loadUi() {
     const ex = exts(C.charExt);
-    [['petalFull', 'u03'], ['petalEmpty', 'u04'], ['book', 'u01'], ['card', 'u02'], ['hourglass', 'u06'], ['frame', 'u05']].forEach((p) => {
+    [['petal1', 'petalo1'], ['petal2', 'petalo2'], ['petal3', 'petalo3'], ['book', 'u01'], ['card', 'u02'], ['hourglass', 'u06'], ['frame', 'u05']].forEach((p) => {
       if (p[0] === 'frame' && !C.marcoDialogo) return;
       loadFirstUrl(urlsFor(['ui/' + p[1]], ex), (url) => { UI[p[0]] = url; applyUi(); });
     });
@@ -256,11 +258,12 @@
     const box = $('#petals');
     box.innerHTML = '';
     for (let i = 0; i < C.petalos; i++) {
-      const full = i < state.petals;
+      const full = i < state.petals, k = (i % 3) + 1;
       const p = document.createElement('i');
       p.className = 'petal' + (full ? '' : ' empty');
-      const url = full ? UI.petalFull : UI.petalEmpty;
+      const url = UI['petal' + k];
       if (url) { p.classList.add('img'); p.style.backgroundImage = 'url("' + url + '")'; }
+      else if (C.placeholders) { p.classList.add('miss'); p.dataset.name = 'petalo' + k; }
       box.appendChild(p);
     }
     $('#book-count').textContent = state.clues.length + '/5';
@@ -484,7 +487,7 @@
     if (n.type === 'end') { showEnd(); return; }
 
     overlay = 'game';
-    cakeOn = false;
+    setCakeOn(false);
     $('#cake-scene').hidden = true;
     $('#cake-scene').classList.remove('fade');
     $('#end').hidden = true;
@@ -614,7 +617,7 @@
   function stopEndBursts() { clearInterval(endTimer); endTimer = null; }
   function showEnd() {
     overlay = 'end';
-    cakeOn = false;
+    setCakeOn(false);
     clearSave();
     $('#ui').hidden = true;
     $('#cake-scene').hidden = true;
@@ -648,6 +651,8 @@
     }
   }
   const PETAL_COLORS = ['#c2185b', '#e8456f', '#ffffff', '#ffd6e0', '#a3123f'];
+  const PIMG = [null, null, null];
+  [1, 2, 3].forEach((n) => cachedLoad(urlsFor(['ui/petalo' + n], exts(C.charExt)), (u, img) => { PIMG[n - 1] = img; }));
   function fxStep(t, dt) {
     const f = dt / 16.67;
     fc.clearRect(0, 0, fW, fH);
@@ -669,61 +674,161 @@
     }
     // pétalos de rosa cayendo en la tarta y en el final
     if ((overlay === 'cake' || overlay === 'end') && petalsFx.length < 34 && Math.random() < 0.07 * f) {
-      petalsFx.push({ x: rand(0, fW), y: -20, vy: rand(0.6, 1.4), vx: rand(-0.3, 0.3), rot: rand(0, 6.28), vr: rand(-0.03, 0.03), s: rand(7, 12), ph: rand(0, 6.28), c: PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)] });
+      petalsFx.push({ x: rand(0, fW), y: -20, vy: rand(0.6, 1.4), vx: rand(-0.3, 0.3), rot: rand(0, 6.28), vr: rand(-0.03, 0.03), k: Math.floor(Math.random() * 3), s: rand(7, 12), ph: rand(0, 6.28), c: PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)] });
     }
     for (let i = petalsFx.length - 1; i >= 0; i--) {
       const p = petalsFx[i];
       p.y += p.vy * f; p.x += (p.vx + Math.sin(t * 0.002 + p.ph) * 0.6) * f; p.rot += p.vr * f;
       if (p.y > fH + 30) { petalsFx.splice(i, 1); continue; }
       fc.save(); fc.translate(p.x, p.y); fc.rotate(p.rot); fc.globalAlpha = 0.85;
-      fc.fillStyle = p.c; fc.beginPath(); fc.ellipse(0, 0, p.s * 0.55, p.s, 0, 0, 6.2832); fc.fill();
+      const pi = PIMG[p.k];
+      if (pi) { const ph = p.s * 3.2, pw = ph * pi.naturalWidth / pi.naturalHeight; fc.drawImage(pi, -pw / 2, -ph / 2, pw, ph); }
+      else { fc.fillStyle = p.c; fc.beginPath(); fc.ellipse(0, 0, p.s * 0.55, p.s, 0, 0, 6.2832); fc.fill(); }
       fc.restore();
     }
   }
 
   /* ============================================================
-     LA TARTA (igual que antes: velas interactivas con llamas que
-     reaccionan al ratón y botón de soplar)
+     LA TARTA EN CAPAS — cada pieza es una imagen independiente
+       tarta/base            piso de abajo
+       tarta/arriba          piso de arriba
+       tarta/vela            una vela (se repite para todas)
+       tarta/llama1 … llama8 fotogramas del fuego (mínimo 3, hasta 8)
+     Si falta una imagen se dibuja una silueta y se lista el archivo que falta.
+     El texto «¡Feliz cumpleaños, NOMBRE!» se escribe por código ARRIBA y fuera de la tarta.
      ============================================================ */
   const cv = $('#cake'), cc = cv.getContext('2d');
-  let cW = 0, cH = 0, cDpr = 1, cScale = 1, offX = 0, offY = 0;
+  let cW = 0, cH = 0, cDpr = 1;
   let candles = [], smoke = [];
-  let cakeOn = false, blowing = false, gustT0 = 0, lastOut = 0, finished = false;
+  let cakeOn = false, blowing = false, gustT0 = 0, lastOut = 0, finished = false, cakeT0 = 0;
   const mouse = { x: -999, y: -999, vx: 0, vy: 0, t: 0, active: false };
   const PALETTE = ['#ff9ec4', '#8fd8ff', '#ffe08a', '#b6f0a8', '#d9b3ff'];
+  const CAKE_FONT = '"Cinzel Decorative", Georgia, serif';
+  const MAX_LLAMAS = 8;
+  const TK = { base: null, arriba: null, vela: null, llamas: [], pending: 3 + MAX_LLAMAS };
+  const CK = { topR: 100, botR: 150, titleTop: 16, title: null };
+  const COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 
+  function setCakeOn(v) { cakeOn = v; $('#game').classList.toggle('cake-on', !!v); }
+
+  function loadCakeImages() {
+    const ex = exts(C.charExt), done = () => { TK.pending--; };
+    ['base', 'arriba', 'vela'].forEach((n) => cachedLoad(urlsFor(['tarta/' + n], ex), (u, img) => { TK[n] = img; done(); }));
+    for (let i = 1; i <= MAX_LLAMAS; i++) {
+      ((j) => cachedLoad(urlsFor(['tarta/llama' + j], ex), (u, img) => { TK.llamas[j - 1] = img; done(); }))(i);
+    }
+  }
+  const cakeFrames = () => TK.llamas.filter(Boolean);
+  function missingFiles() {
+    const m = [], e = exts(C.charExt)[0];
+    if (!TK.base) m.push('tarta/base.' + e);
+    if (!TK.arriba) m.push('tarta/arriba.' + e);
+    if (!TK.vela) m.push('tarta/vela.' + e);
+    for (let i = 1; i <= 3; i++) if (!TK.llamas[i - 1]) m.push('tarta/llama' + i + '.' + e);
+    return m;
+  }
+
+  /* ----- Medidas «en unidades»: la base mide 100 de ancho; después se escala a la pantalla ----- */
+  let UL = null;
+  function unitLayout() {
+    const T = C.tarta;
+    const asp = (im, d) => (im && im.naturalHeight) ? im.naturalWidth / im.naturalHeight : d;
+    const bW = 100, bH = bW / asp(TK.base, 2.6);
+    const tW = bW * T.arriba.ancho / 100, tH = tW / asp(TK.arriba, 2.9);
+    const tY = -tH + tH * T.arriba.solape / 100;                      // la base empieza en y = 0
+    const candleH = tW * T.velas.alto / 100, candleW = candleH * asp(TK.vela, 0.16);
+    const flameH = candleH * T.llama.alto / 100;
+    const cant = parseInt(T.velas.cantidad, 10);
+    const n = clamp(cant > 0 ? cant : (parseInt(C.edad, 10) || 5), 1, 12);
+    const ks = [];
+    let minY = tY;
+    for (let i = 0; i < n; i++) {
+      const u = n === 1 ? 0.5 : i / (n - 1);
+      const ux = (bW - tW) / 2 + tW * (T.velas.x1 + (T.velas.x2 - T.velas.x1) * u) / 100;
+      const uy = tY + tH * T.velas.y / 100 + tH * T.velas.curva / 100 * Math.sin(Math.PI * u);
+      minY = Math.min(minY, uy - candleH + flameH * T.llama.baja / 100 - flameH);
+      ks.push({ ux, uy });
+    }
+    UL = { bW, bH, tW, tH, tY, candleH, candleW, flameH, ks, minY };
+    return UL;
+  }
+
+  const LAY = { s: 1, ox: 0, oy: 0, fh: 10, ch: 10, cw: 3 };
+  function fitLayout(w, h, topR, botR) {
+    const padX = Math.max(10, w * 0.04);
+    const availW = w - 2 * padX, availH = Math.max(60, h - topR - botR);
+    const gh = UL.bH - UL.minY;
+    const s = Math.min(availW / UL.bW, availH / gh);
+    LAY.s = s;
+    LAY.ox = (w - UL.bW * s) / 2;
+    LAY.oy = topR + (availH - gh * s) / 2 - UL.minY * s;            // y de pantalla = oy + y_unidades * s
+    LAY.fh = UL.flameH * s; LAY.ch = UL.candleH * s; LAY.cw = UL.candleW * s;
+  }
+  function placeCandles(ks) {
+    const baja = C.tarta.llama.baja / 100;
+    ks.forEach((k) => {
+      k.px = LAY.ox + k.ux * LAY.s; k.py = LAY.oy + k.uy * LAY.s;
+      k.fx = k.px; k.fy = k.py - LAY.ch + LAY.fh * baja;              // base de la llama (la mecha)
+    });
+  }
+
+  /* ----- Título «¡Feliz cumpleaños, NOMBRE!» (arriba, fuera de la tarta) ----- */
+  function fitSize(c, txt, maxW, maxS) {
+    c.font = '700 100px ' + CAKE_FONT;
+    const w100 = c.measureText(txt).width || 1;
+    return Math.max(10, Math.min(maxS, maxW / w100 * 100));
+  }
+  function titleLayout(c, w) {
+    const maxW = w * 0.92, l1 = '¡Feliz cumpleaños,', l2 = NAME + '!';
+    const maxS = clamp(w * 0.055, 24, 60);
+    const sOne = fitSize(c, l1 + ' ' + l2, maxW, maxS);
+    if (sOne >= maxS * 0.78) return { lines: [{ t: l1 + ' ' + l2, s: sOne }], h: sOne * 1.3 };
+    const s1 = fitSize(c, l1, maxW, clamp(w * 0.07, 20, 34));
+    const s2 = fitSize(c, l2, maxW, clamp(w * 0.12, 30, 72));
+    return { lines: [{ t: l1, s: s1 }, { t: l2, s: s2 }], h: s1 * 1.25 + s2 * 1.2 };
+  }
+  function drawTitle(c, tl, w, top) {
+    c.save();
+    c.textAlign = 'center'; c.textBaseline = 'top';
+    c.shadowColor = 'rgba(0,0,0,.65)'; c.shadowBlur = 10; c.shadowOffsetY = 2;
+    c.fillStyle = C.tarta.titulo.color;
+    let y = top;
+    tl.lines.forEach((L) => { c.font = '700 ' + L.s + 'px ' + CAKE_FONT; c.fillText(L.t, w / 2, y); y += L.s * 1.22; });
+    c.restore();
+  }
+
+  function measureCake() {
+    const r = cv.getBoundingClientRect(), foot = $('#cake-foot').getBoundingClientRect();
+    const safeTop = parseFloat(getComputedStyle($('#cake-scene')).paddingTop) || 0;
+    CK.title = titleLayout(cc, cW);
+    CK.titleTop = safeTop + Math.max(12, cH * 0.025);
+    CK.topR = CK.titleTop + CK.title.h + Math.max(8, cH * 0.02);
+    CK.botR = Math.max(0, r.bottom - foot.top) + 8;
+  }
   function resizeCake() {
     cDpr = Math.min(window.devicePixelRatio || 1, 2);
     cW = cv.clientWidth; cH = cv.clientHeight;
     cv.width = Math.round(cW * cDpr); cv.height = Math.round(cH * cDpr);
-    cScale = Math.min(cW / 720, (cH * 0.86) / 400, 1.35);
-    offX = (cW - 800 * cScale) / 2;
-    offY = cH * 0.5 - 350 * cScale;
+    measureCake();
   }
 
   function makeCandles() {
-    const n = clamp(parseInt(C.edad, 10) || 5, 1, 12);
-    candles = [];
-    const cx = 400, cy = 284, rx = 120, ry = 18;
+    unitLayout();
     const t0 = performance.now();
-    for (let i = 0; i < n; i++) {
-      const th = n === 1 ? Math.PI / 2 : Math.PI * (0.1 + 0.8 * i / (n - 1));
-      const x = cx + rx * Math.cos(th), y = cy + ry * Math.sin(th);
-      const h = 52 + (i % 3) * 3;
-      candles.push({
-        x, y, h, fy: y - h - 7, color: PALETTE[i % PALETTE.length],
-        lit: true, ignited: false, igniteAt: 0, size: 0, lean: 0, vel: 0, agit: 0,
-        ph: rand(0, 6.28), outAt: 0, ember: 0, fl: 1, sway: 0
-      });
-    }
-    candles.sort((a, b) => a.x - b.x);
+    candles = UL.ks.map((p, i) => ({
+      ux: p.ux, uy: p.uy, color: PALETTE[i % PALETTE.length],
+      lit: true, ignited: false, igniteAt: 0, size: 0, lean: 0, vel: 0, agit: 0,
+      ph: rand(0, 6.28), outAt: 0, ember: 0, fl: 1, sway: 0, frame: 0, ft: rand(500, 1400),
+      px: 0, py: 0, fx: 0, fy: 0
+    }));
+    candles.sort((a, b) => a.ux - b.ux);
     candles.forEach((k, i) => { k.igniteAt = t0 + 500 + i * 230; });
   }
 
   let cakeWait = 0;
   function startCake(node) {
-    // si las imágenes de la tarta aún se están cargando, espera un momento (máx. 3 s)
-    if (!(CAKEIMG.litDone && CAKEIMG.offDone) && cakeWait++ < 25) { setTimeout(() => startCake(node), 120); return; }
+    // espera (máx. 3 s) a que terminen de cargar las imágenes de la tarta
+    if (TK.pending > 0 && cakeWait++ < 25) { setTimeout(() => startCake(node), 120); return; }
     cakeWait = 0;
     overlay = 'cake';
     $('#ui').hidden = true;
@@ -733,28 +838,25 @@
     updateHud();
     const sc = $('#cake-scene');
     sc.hidden = false; sc.classList.remove('fade');
-    resizeCake();
-    cakeImgOn = useCakeImage();
-    if (cakeImgOn) { candles = []; setupImgCandles(); } else makeCandles();
-    blowing = false; finished = false; smoke = []; smokeImg = []; cakeMix = 0; cakeT0 = performance.now();
-    mouse.active = false; mouse.x = mouse.y = -999;
-    cakeOn = true;
+    setCakeOn(true);
+    let hintTxt = sub(((node && node.hint) || ['Acerca el cursor a las llamas… y cuando quieras, sopla.']).join('\n'));
+    if (COARSE) hintTxt = hintTxt.replace('Acerca el cursor a las llamas', 'Pasa el dedo sobre las llamas');
     const hint = $('#cake-hint');
-    const hintLines = ((node && node.hint) || ['Acerca el cursor a las llamas… y cuando quieras, sopla.']).slice();
-    if (cakeImgOn && hintLines.length > 1) hintLines[hintLines.length - 1] = 'Cuando quieras, sopla.';
-    hint.textContent = sub(hintLines.join('\n'));
+    hint.textContent = hintTxt;
     hint.classList.remove('gone');
     const b = $('#blow');
     b.classList.remove('gone'); b.disabled = true;
-    const wait = cakeImgOn ? 1000 : 500 + candles.length * 230 + 500;
-    setTimeout(() => { if (cakeOn && !blowing) b.disabled = false; }, wait);
+    resizeCake();
+    makeCandles();
+    blowing = false; finished = false; smoke = []; cakeT0 = performance.now();
+    mouse.active = false; mouse.x = mouse.y = -999;
+    setTimeout(() => { if (cakeOn && !blowing) b.disabled = false; }, 500 + candles.length * 230 + 500);
   }
 
-  /* ----- Interacción ----- */
+  /* ----- Interacción: ratón o dedo sobre las llamas ----- */
   function setMouse(e) {
     const r = cv.getBoundingClientRect();
-    const x = (e.clientX - r.left - offX) / cScale;
-    const y = (e.clientY - r.top - offY) / cScale;
+    const x = e.clientX - r.left, y = e.clientY - r.top;
     const now = performance.now();
     const dt = Math.max(8, now - mouse.t);
     mouse.vx = clamp((x - mouse.x) / dt * 16, -40, 40);
@@ -771,13 +873,8 @@
     if (blowing || !cakeOn) return;
     blowing = true;
     gustT0 = performance.now();
-    if (cakeImgOn) {
-      imgCandles.forEach((k, i) => { k.outAt = gustT0 + 650 + i * 140 + rand(0, 80); });
-      lastOut = gustT0 + 650 + 900;   // fin del fundido a la imagen de velas apagadas
-    } else {
-      candles.forEach((k, i) => { k.outAt = gustT0 + 380 + i * 170 + rand(0, 90); });
-      lastOut = Math.max.apply(null, candles.map((k) => k.outAt));
-    }
+    candles.forEach((k, i) => { k.outAt = gustT0 + 380 + i * 170 + rand(0, 90); });
+    lastOut = Math.max.apply(null, candles.map((k) => k.outAt));
     $('#cake-hint').classList.add('gone');
     $('#blow').classList.add('gone'); $('#blow').disabled = true;
     whoosh();
@@ -806,7 +903,7 @@
     } catch (e) {}
   }
 
-  /* ----- Física de las llamas ----- */
+  /* ----- Física de cada llama + elección del fotograma ----- */
   function updateFlame(k, t, dt) {
     const f = dt / 16.67;
     if (!k.ignited && t >= k.igniteAt) k.ignited = true;
@@ -815,17 +912,19 @@
     if (k.lit && blowing && t >= k.outAt) { k.lit = false; k.ember = 1; spawnSmoke(k); }
 
     let target = 0, agit = 0;
-    const dx = k.x - mouse.x, dy = (k.fy - 14) - mouse.y, d = Math.hypot(dx, dy), R = 150;
+    const FH = LAY.fh;
+    const dx = k.fx - mouse.x, dy = (k.fy - FH * 0.5) - mouse.y, d = Math.hypot(dx, dy);
+    const R = Math.max(FH * 2.6, 70) * (COARSE ? 1.35 : 1);
     if (mouse.active && d < R) {
       const p = 1 - d / R, s = p * p * (3 - 2 * p);
-      const dir = dx / (Math.abs(dx) + 25);
+      const dir = dx / (Math.abs(dx) + FH * 0.7);
       target = dir * s * 0.85 + clamp(mouse.vx * 0.04, -0.6, 0.6) * s;
       agit = s;
     }
     if (blowing) {
       const w = clamp((t - gustT0) / 220, 0, 1);
       target = 0.95 * w + Math.sin(t * 0.03 + k.ph) * 0.15 * w;
-      agit = w;
+      agit = Math.max(agit, w);
     }
     k.agit += (agit - k.agit) * 0.12 * f;
     k.vel += (target - k.lean) * 0.09 * f;
@@ -835,102 +934,70 @@
     k.fl = 1 + 0.07 * Math.sin(t * 0.019 * sp + k.ph) + 0.05 * Math.sin(t * 0.047 * sp + k.ph * 2.1) + 0.03 * Math.sin(t * 0.11 * sp + k.ph * 3.7);
     k.sway = Math.sin(t * 0.0021 + k.ph) * 0.06 + Math.sin(t * 0.0057 + k.ph * 1.7) * 0.03;
     if (!k.lit && k.ember > 0) k.ember = Math.max(0, k.ember - 0.004 * f);
+
+    // Fotogramas: en reposo se queda en llama1 con parpadeos rápidos y cortos;
+    // con el ratón/dedo (o al soplar) cambia de imagen sin parar → el fuego «se mueve».
+    const fr = cakeFrames();
+    if (fr.length > 1 && k.lit && k.size > 0.2) {
+      k.ft -= dt;
+      if (k.agit > 0.15 && k.ft > 150) k.ft = 0;
+      if (k.ft <= 0) {
+        const other = () => { let n; do { n = Math.floor(Math.random() * fr.length); } while (n === k.frame); return n; };
+        if (k.agit > 0.15) { k.frame = other(); k.ft = rand(85, 135); }
+        else if (k.frame !== 0) { k.frame = 0; k.ft = rand(900, 1800); }
+        else { k.frame = other(); k.ft = rand(120, 170); }
+      }
+    } else if (fr.length <= 1) k.frame = 0;
   }
 
   function spawnSmoke(k) {
+    const u = LAY.ch / 52;
     for (let i = 0; i < 14; i++) {
-      smoke.push({ x: k.x + rand(-1, 1), y: k.fy + rand(-2, 4), vx: rand(0.2, 0.7) * (blowing ? 1 : 0.3) + rand(-0.1, 0.1), vy: -rand(0.5, 1.1), life: 1 + i * 0.01, size: rand(2.5, 4.5), dr: rand(0, 6.28) });
+      smoke.push({ x: k.fx + rand(-1, 1) * u, y: k.fy + rand(-2, 4) * u, vx: (rand(0.2, 0.7) * (blowing ? 1 : 0.3) + rand(-0.1, 0.1)) * u, vy: -rand(0.5, 1.1) * u, life: 1 + i * 0.01, size: rand(2.5, 4.5) * u, u, dr: rand(0, 6.28) });
     }
   }
 
-  /* ----- Dibujo de la tarta ----- */
-  function tier(c, cx, topY, w, h, dark, mid, frost) {
-    const rx = w / 2, ry = w * 0.085;
-    const g = c.createLinearGradient(cx - rx, 0, cx + rx, 0);
-    g.addColorStop(0, dark); g.addColorStop(0.35, mid); g.addColorStop(0.7, mid); g.addColorStop(1, dark);
-    c.fillStyle = g;
+  /* ----- Dibujo ----- */
+  function silTier(c, x, y, w, h, label) {        // silueta de un piso de la tarta
+    const ry = Math.min(h * 0.45, w * 0.085), cx = x + w / 2;
+    c.save();
     c.beginPath();
-    c.moveTo(cx - rx, topY);
-    c.lineTo(cx - rx, topY + h);
-    c.ellipse(cx, topY + h, rx, ry, 0, Math.PI, 0, true);
-    c.lineTo(cx + rx, topY);
-    c.ellipse(cx, topY, rx, ry, 0, 0, Math.PI, true);
+    c.moveTo(x, y + ry); c.lineTo(x, y + h - ry);
+    c.ellipse(cx, y + h - ry, w / 2, ry, 0, Math.PI, 0, true);
+    c.lineTo(x + w, y + ry);
+    c.ellipse(cx, y + ry, w / 2, ry, 0, 0, Math.PI, true);
     c.closePath();
-    c.fill();
-    const tg = c.createRadialGradient(cx, topY, 10, cx, topY, rx);
-    tg.addColorStop(0, '#fffaf0'); tg.addColorStop(1, frost);
-    c.fillStyle = tg;
-    c.beginPath(); c.ellipse(cx, topY, rx, ry, 0, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = '#fff1e0'; c.lineWidth = 12; c.lineCap = 'round';
-    c.beginPath(); c.ellipse(cx, topY, rx - 3, ry - 2, 0, 0.04 * Math.PI, 0.96 * Math.PI); c.stroke();
-    c.fillStyle = '#fff1e0';
-    const drips = Math.round(w / 34);
-    for (let i = 0; i < drips; i++) {
-      const x = cx - rx + 22 + (w - 44) * (i + 0.5) / drips;
-      const ex = clamp((x - cx) / rx, -1, 1);
-      const edge = topY + ry * Math.sqrt(1 - ex * ex);
-      const len = 14 + 16 * Math.abs(Math.sin(i * 2.7 + 1));
-      c.beginPath();
-      c.moveTo(x - 8, edge - 4);
-      c.lineTo(x - 8, edge + len);
-      c.arc(x, edge + len, 8, Math.PI, 0, true);
-      c.lineTo(x + 8, edge - 4);
-      c.closePath(); c.fill();
+    const g = c.createLinearGradient(x, 0, x + w, 0);
+    g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(0.5, 'rgba(255,255,255,.2)'); g.addColorStop(1, 'rgba(255,255,255,.07)');
+    c.fillStyle = g; c.fill();
+    c.setLineDash([8, 6]); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.5; c.stroke();
+    c.setLineDash([]);
+    c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.ellipse(cx, y + ry, w / 2 - 1, ry, 0, 0, Math.PI * 2); c.fill();
+    if (label) {
+      c.font = '600 ' + clamp(w * 0.045, 11, 17) + 'px ui-monospace, Menlo, Consolas, monospace';
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = 'rgba(255,255,255,.85)'; c.shadowColor = '#000'; c.shadowBlur = 4;
+      c.fillText(label, cx, y + h / 2 + ry * 0.3);
     }
-  }
-
-  function fitText(c, txt, maxW, size, font) {
-    c.font = '700 ' + size + 'px ' + font;
-    while (c.measureText(txt).width > maxW && size > 12) { size -= 2; c.font = '700 ' + size + 'px ' + font; }
-  }
-
-  function drawCakeBody(c) {
-    const cx = 400, FONT = '"Cinzel Decorative", Georgia, serif';
-    const pg = c.createRadialGradient(cx, 480, 40, cx, 480, 345);
-    pg.addColorStop(0, '#f8f3ff'); pg.addColorStop(1, '#a99ac9');
-    c.fillStyle = pg; c.beginPath(); c.ellipse(cx, 482, 345, 52, 0, 0, Math.PI * 2); c.fill();
-    c.fillStyle = 'rgba(40,20,70,.25)'; c.beginPath(); c.ellipse(cx, 478, 285, 40, 0, 0, Math.PI * 2); c.fill();
-
-    tier(c, cx, 370, 480, 95, '#4d1731', '#8c3257', '#e9cdb8');
-    for (let i = 0; i < 11; i++) {
-      const th = Math.PI * (0.05 + 0.9 * i / 10);
-      const x = cx + 207 * Math.cos(th), y = 370 + 35 * Math.sin(th) + 1;
-      c.fillStyle = '#b3134f'; c.beginPath(); c.arc(x, y, 7, 0, 6.2832); c.fill();
-      c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.arc(x - 2.2, y - 2.4, 2, 0, 6.2832); c.fill();
-      if (i % 2 === 0) { c.fillStyle = '#3f9a5a'; c.beginPath(); c.ellipse(x + 8, y - 5, 6, 2.6, -0.6, 0, 6.2832); c.fill(); }
-    }
-    tier(c, cx, 282, 340, 88, '#a8456a', '#f08fae', '#f6d9d0');
-    for (let i = 0; i < 24; i++) {
-      const th = Math.PI * (0.03 + 0.94 * i / 23);
-      const x = cx + 152 * Math.cos(th), y = 282 + 25 * Math.sin(th);
-      const pgr = c.createRadialGradient(x - 1.5, y - 1.5, 0.5, x, y, 4.5);
-      pgr.addColorStop(0, '#ffffff'); pgr.addColorStop(1, '#e8d9ea');
-      c.fillStyle = pgr; c.beginPath(); c.arc(x, y, 4.2, 0, 6.2832); c.fill();
-    }
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 3; c.shadowOffsetY = 1;
-    c.fillStyle = '#fff3d6';
-    fitText(c, NAME, 380, 40, FONT); c.fillText(NAME, cx, 458);
-    c.fillStyle = '#fff6f0';
-    c.font = '700 22px ' + FONT; c.fillText('Feliz cumpleaños', cx, 352);
-    c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0;
+    c.restore();
   }
 
   function drawCandle(c, k) {
-    const w = 12, x = k.x, y = k.y, top = y - k.h;
-    c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(x + 3, y + 1, 10, 3.5, 0, 0, 6.2832); c.fill();
+    const w = LAY.cw, h = LAY.ch, x = k.px, y = k.py;
+    c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(x + w * 0.2, y, w * 0.9, w * 0.3, 0, 0, 6.2832); c.fill();
+    if (TK.vela) { c.drawImage(TK.vela, x - w / 2, y - h, w, h); return; }
+    c.save();                                                       // silueta de vela
+    c.fillStyle = k.color; c.fillRect(x - w / 2, y - h, w, h);
     const g = c.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
     g.addColorStop(0, 'rgba(0,0,0,.25)'); g.addColorStop(0.4, 'rgba(255,255,255,.18)'); g.addColorStop(1, 'rgba(0,0,0,.3)');
-    c.fillStyle = k.color; c.fillRect(x - w / 2, top, w, k.h);
-    c.fillStyle = g; c.fillRect(x - w / 2, top, w, k.h);
-    c.save();
-    c.beginPath(); c.rect(x - w / 2, top, w, k.h); c.clip();
-    c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 3;
-    for (let yy = -6; yy < k.h + 8; yy += 13) { c.beginPath(); c.moveTo(x - w / 2 - 1, top + yy); c.lineTo(x + w / 2 + 1, top + yy + 8); c.stroke(); }
+    c.fillStyle = g; c.fillRect(x - w / 2, y - h, w, h);
+    c.beginPath(); c.rect(x - w / 2, y - h, w, h); c.clip();
+    c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = Math.max(1.5, w * 0.22);
+    const st = Math.max(10, h * 0.25);
+    for (let yy = -st / 2; yy < h + st; yy += st) { c.beginPath(); c.moveTo(x - w / 2 - 1, y - h + yy); c.lineTo(x + w / 2 + 1, y - h + yy + st * 0.6); c.stroke(); }
     c.restore();
-    c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(x, top, w / 2, 2.6, 0, 0, 6.2832); c.fill();
-    c.strokeStyle = '#2a1a12'; c.lineWidth = 2; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(x, top); c.quadraticCurveTo(x + k.lean * 1.5, top - 4, x + k.lean * 2.5, k.fy + 1); c.stroke();
+    c.strokeStyle = '#2a1a12'; c.lineWidth = Math.max(1.2, w * 0.12); c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x, y - h); c.lineTo(x, y - h - LAY.fh * 0.12); c.stroke();
   }
 
   function flamePath(c, bx, by, w, h, tx, ty, mx) {
@@ -941,23 +1008,19 @@
     c.bezierCurveTo(bx + w * 0.7, by + w * 0.75, bx - w * 0.7, by + w * 0.75, bx - w, by);
     c.closePath();
   }
-
-  function drawFlame(c, k, t) {
-    const bx = k.x, by = k.fy;
+  function drawFlameCode(c, k, t) {                 // silueta del fuego si faltan las imágenes llama1…
+    const bx = k.fx, by = k.fy, q = LAY.fh / 36;
     const lean = k.lean + k.sway;
-    const H = 36 * k.size * k.fl * (1 - Math.abs(lean) * 0.12);
-    const Wd = 8.5 * k.size * (1 + k.agit * 0.15);
-    const tipx = bx + lean * H * 0.95 + Math.sin(t * 0.02 + k.ph) * (0.6 + k.agit * 1.6);
+    const H = LAY.fh * k.size * k.fl * (1 - Math.abs(lean) * 0.12);
+    const Wd = LAY.fh * 0.236 * k.size * (1 + k.agit * 0.15);
+    const tipx = bx + lean * H * 0.95 + Math.sin(t * 0.02 + k.ph) * (0.6 + k.agit * 1.6) * q;
     const tipy = by - H * (1 - Math.min(Math.abs(lean), 1) * 0.22);
     const midx = bx + lean * H * 0.28;
     c.save();
     c.globalAlpha = clamp(k.size * 1.4, 0, 1);
-    const layers = [
-      { s: 1,    stops: [[0, 'rgba(255,190,80,.95)'], [0.55, 'rgba(255,110,20,.85)'], [1, 'rgba(220,60,10,0)']] },
-      { s: 0.68, stops: [[0, 'rgba(255,245,170,1)'],  [0.6, 'rgba(255,205,70,.95)'],  [1, 'rgba(255,150,30,0)']] },
-      { s: 0.38, stops: [[0, 'rgba(255,255,255,1)'],  [1, 'rgba(255,250,200,0)']] }
-    ];
-    layers.forEach((L) => {
+    [{ s: 1, stops: [[0, 'rgba(255,190,80,.95)'], [0.55, 'rgba(255,110,20,.85)'], [1, 'rgba(220,60,10,0)']] },
+     { s: 0.68, stops: [[0, 'rgba(255,245,170,1)'], [0.6, 'rgba(255,205,70,.95)'], [1, 'rgba(255,150,30,0)']] },
+     { s: 0.38, stops: [[0, 'rgba(255,255,255,1)'], [1, 'rgba(255,250,200,0)']] }].forEach((L) => {
       const tx = bx + (tipx - bx) * L.s, ty = by - (by - tipy) * L.s, mx = bx + (midx - bx) * L.s;
       const g = c.createLinearGradient(bx, by, tx, ty);
       L.stops.forEach((s) => g.addColorStop(s[0], s[1]));
@@ -965,15 +1028,25 @@
       flamePath(c, bx, by, Wd * L.s, H * L.s, tx, ty, mx);
       c.fill();
     });
-    const bg = c.createRadialGradient(bx, by + 1, 0, bx, by + 1, Wd * 1.1);
-    bg.addColorStop(0, 'rgba(80,130,255,.65)'); bg.addColorStop(1, 'rgba(80,130,255,0)');
-    c.fillStyle = bg; c.beginPath(); c.arc(bx, by + 1, Wd * 1.1, 0, 6.2832); c.fill();
     c.restore();
   }
-
-  function drawGlow(c, k) {
-    const r = 210, cx = k.x + k.lean * 12, cy = k.fy - 14;
-    const a = 0.3 * clamp(k.size, 0, 1) * k.fl;
+  function drawFlameImg(c, k) {                     // el fotograma elegido, girado según la inclinación
+    const fr = cakeFrames();
+    const im = fr[Math.min(k.frame, fr.length - 1)];
+    const a = clamp(k.size * 1.4, 0, 1);
+    if (!im || a <= 0.01) return;
+    const lean = k.lean + k.sway;
+    const sx = k.size * (1 + k.agit * 0.08), sy = k.size * k.fl * (1 - Math.abs(lean) * 0.08);
+    const fw = LAY.fh * (im.naturalWidth / im.naturalHeight);
+    c.save();
+    c.globalAlpha = a;
+    c.translate(k.fx, k.fy); c.rotate(lean * 0.42); c.scale(sx, sy);
+    c.drawImage(im, -fw / 2, -LAY.fh, fw, LAY.fh);
+    c.restore();
+  }
+  function drawGlow(c, k, mult) {
+    const r = LAY.fh * 4.5, cx = k.fx + k.lean * LAY.fh * 0.3, cy = k.fy - LAY.fh * 0.5;
+    const a = 0.3 * mult * clamp(k.size, 0, 1) * k.fl;
     const g = c.createRadialGradient(cx, cy, 2, cx, cy, r);
     g.addColorStop(0, 'rgba(255,170,70,' + a.toFixed(3) + ')');
     g.addColorStop(0.45, 'rgba(255,110,40,' + (a * 0.32).toFixed(3) + ')');
@@ -981,124 +1054,99 @@
     c.fillStyle = g;
     c.fillRect(cx - r, cy - r, r * 2, r * 2);
   }
-
   function drawEmber(c, k) {
     c.fillStyle = 'rgba(255,90,30,' + (k.ember * 0.9).toFixed(3) + ')';
     c.shadowColor = 'rgba(255,90,30,.9)'; c.shadowBlur = 6;
-    c.beginPath(); c.arc(k.x + k.lean * 2.5, k.fy + 1, 1.8, 0, 6.2832); c.fill();
+    c.beginPath(); c.arc(k.fx + k.lean * 2, k.fy + 1, Math.max(1.4, LAY.fh * 0.05), 0, 6.2832); c.fill();
     c.shadowBlur = 0; c.shadowColor = 'transparent';
   }
 
-  function cakeStepCode(t, dt) {
-    const f = dt / 16.67;
-    mouse.vx *= Math.pow(0.9, f); mouse.vy *= Math.pow(0.9, f);
-    candles.forEach((k) => updateFlame(k, t, dt));
+  // Dibuja todo (el contexto ya está escalado a píxeles CSS). live = false → imagen para guardar
+  function drawCakeScene(c, w, h, t, live, ks, tl, titleTop) {
+    const s = LAY.s, ox = LAY.ox, oy = LAY.oy;
+    const bw = UL.bW * s, bh = UL.bH * s, tw = UL.tW * s, th = UL.tH * s;
+    const tx = ox + (UL.bW - UL.tW) / 2 * s, ty = oy + UL.tY * s;
+    const ph = C.placeholders, ext = exts(C.charExt)[0];
 
-    const c = cc;
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.clearRect(0, 0, cv.width, cv.height);
-    c.setTransform(cDpr * cScale, 0, 0, cDpr * cScale, cDpr * offX, cDpr * offY);
-    drawCakeBody(c);
-    candles.forEach((k) => drawCandle(c, k));
+    c.fillStyle = 'rgba(0,0,0,.28)';
+    c.beginPath(); c.ellipse(ox + bw / 2, oy + bh, bw * 0.56, Math.max(4, bw * 0.04), 0, 0, 6.2832); c.fill();
+    if (TK.base) c.drawImage(TK.base, ox, oy, bw, bh); else silTier(c, ox, oy, bw, bh, ph ? 'falta: tarta/base.' + ext : '');
+    if (TK.arriba) c.drawImage(TK.arriba, tx, ty, tw, th); else silTier(c, tx, ty, tw, th, ph ? 'falta: tarta/arriba.' + ext : '');
+    ks.slice().sort((a, b) => a.uy - b.uy).forEach((k) => drawCandle(c, k));
 
-    let sum = 0;
-    candles.forEach((k) => { if (k.lit) sum += k.size; });
-    const lf = candles.length ? sum / candles.length : 0;
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.fillStyle = 'rgba(6,3,22,' + (0.36 + 0.5 * (1 - lf)).toFixed(3) + ')';
-    c.fillRect(0, 0, cv.width, cv.height);
+    if (live) {                                       // oscurece la sala según se apagan las velas
+      let sum = 0;
+      ks.forEach((k) => { if (k.lit) sum += k.size; });
+      const lf = ks.length ? sum / ks.length : 0;
+      c.fillStyle = 'rgba(6,3,22,' + (0.36 + 0.5 * (1 - lf)).toFixed(3) + ')';
+      c.fillRect(0, 0, w, h);
+    }
 
-    c.setTransform(cDpr * cScale, 0, 0, cDpr * cScale, cDpr * offX, cDpr * offY);
+    const hasFr = cakeFrames().length > 0;
     c.globalCompositeOperation = 'lighter';
-    candles.forEach((k) => { if (k.size > 0.02) drawGlow(c, k); });
+    ks.forEach((k) => { if (k.size > 0.02) drawGlow(c, k, live ? 1 : 0.4); });
     c.globalCompositeOperation = 'source-over';
-    candles.forEach((k) => {
-      if (k.size > 0.02) drawFlame(c, k, t);
+    ks.forEach((k) => {
+      if (k.size > 0.02) { if (hasFr) drawFlameImg(c, k); else drawFlameCode(c, k, t); }
       if (!k.lit && k.ember > 0) drawEmber(c, k);
     });
 
-    for (let i = smoke.length - 1; i >= 0; i--) {
-      const p = smoke[i];
-      p.x += p.vx + Math.sin(t * 0.004 + p.dr) * 0.25 * f;
-      p.y += p.vy * f; p.vy *= 0.996; p.size += 0.09 * f; p.life -= 0.0075 * f;
-      if (p.life <= 0) { smoke.splice(i, 1); continue; }
-      const a = clamp(p.life, 0, 1) * 0.22;
-      const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 2);
-      g.addColorStop(0, 'rgba(220,220,232,' + a.toFixed(3) + ')');
-      g.addColorStop(1, 'rgba(220,220,232,0)');
-      c.fillStyle = g;
-      c.beginPath(); c.arc(p.x, p.y, p.size * 2, 0, 6.2832); c.fill();
-    }
-
-    if (blowing && !finished && t > lastOut + 1700 && candles.every((k) => !k.lit)) {
-      finished = true;
-      if (cakeReplay) {
-        setTimeout(() => { if (cakeOn) { cakeReplay = false; showEnd(); } }, 950);
-      } else {
-        $('#cake-scene').classList.add('fade');
-        setTimeout(() => { if (cakeOn) goto((STORY.cake && STORY.cake.after) || 'end'); }, 950);
+    if (live) {
+      const f = 1;
+      for (let i = smoke.length - 1; i >= 0; i--) {
+        const p = smoke[i];
+        p.x += p.vx + Math.sin(t * 0.004 + p.dr) * 0.25 * p.u * f;
+        p.y += p.vy * f; p.vy *= 0.996; p.size += 0.09 * p.u * f; p.life -= 0.0075 * f;
+        if (p.life <= 0) { smoke.splice(i, 1); continue; }
+        const a = clamp(p.life, 0, 1) * 0.22;
+        const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 2);
+        g.addColorStop(0, 'rgba(220,220,232,' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(220,220,232,0)');
+        c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, p.size * 2, 0, 6.2832); c.fill();
       }
     }
-  }
 
-  /* ============================================================
-     TARTA CON IMÁGENES
-       cg/cg08      = tarta con las velas encendidas
-       cg/cg08_off  = la misma tarta con las velas apagadas (opcional)
-     El nombre se escribe por código sobre la imagen.
-     ============================================================ */
-  const CAKEIMG = { lit: null, off: null, back: null };
-  let cakeImgOn = false, cakeMix = 0, cakeT0 = 0, imgCandles = [], smokeImg = [];
-  const CAKE_FONT = '"Cinzel Decorative", Georgia, serif';
+    drawTitle(c, tl, w, titleTop);
 
-  function loadCakeImages() {
-    loadFirstUrl(urlsFor(['cg/cg08'], exts(C.bgExt)), (u, img) => {
-      CAKEIMG.lit = img;
-      const t = document.createElement('canvas');   // versión minúscula para el fondo desenfocado
-      t.width = 32; t.height = Math.max(8, Math.round(32 * img.naturalHeight / img.naturalWidth));
-      t.getContext('2d').drawImage(img, 0, 0, t.width, t.height);
-      CAKEIMG.back = t;
-      CAKEIMG.litDone = true;
-    }, () => { CAKEIMG.litDone = true; });
-    loadFirstUrl(urlsFor(['cg/cg08_off'], exts(C.bgExt)),
-      (u, img) => { CAKEIMG.off = img; CAKEIMG.offDone = true; },
-      () => { CAKEIMG.offDone = true; });
-  }
-  function useCakeImage() { return !!CAKEIMG.lit && C.tarta.modo !== 'codigo'; }
-  function setupImgCandles() { imgCandles = (C.tarta.velas || []).map((v) => ({ x: v.x, y: v.y, outAt: 0, done: false })); }
-
-  // Calcula dónde se dibuja la imagen (entera en horizontal; ampliada en móvil vertical)
-  function imgRect(img, W, H) {
-    const iw = img.naturalWidth, ih = img.naturalHeight;
-    const sContain = Math.min(W / iw, H / ih), sCover = Math.max(W / iw, H / ih);
-    const portrait = W / H < 1;
-    const s = Math.min(sContain * (portrait ? C.tarta.zoomMovil : 1), sCover);
-    const dw = iw * s, dh = ih * s;
-    let left = (W - dw) / 2;
-    if (dw > W) left = clamp(W / 2 - (portrait ? C.tarta.foco / 100 : 0.5) * dw, W - dw, 0);
-    return { left, top: (H - dh) / 2, dw, dh };
-  }
-
-  function drawNameOnCake(c, r) {
-    const cfg = C.tarta.nombre;
-    if (!cfg.mostrar) return;
-    const txt = '¡Feliz cumpleaños, ' + NAME + '!';
-    c.save();
-    c.translate(r.left + cfg.x / 100 * r.dw, r.top + cfg.y / 100 * r.dh);
-    c.rotate((cfg.rotacion || 0) * Math.PI / 180);
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    fitText(c, txt, cfg.ancho / 100 * r.dw, Math.max(14, r.dw * 0.05), CAKE_FONT);
-    c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = r.dw * 0.004; c.shadowOffsetY = r.dw * 0.0015;
-    c.fillStyle = cfg.color || '#f7d98a';
-    c.fillText(txt, 0, 0);
-    c.restore();
-  }
-
-  function spawnSmokeImg(px, py, dw) {
-    const u = dw / 1000;
-    for (let i = 0; i < 12; i++) {
-      smokeImg.push({ x: px + rand(-1, 1) * u, y: py + rand(-2, 2) * u, vx: rand(0.1, 0.6) * u, vy: -rand(0.5, 1.1) * u, life: 1 + i * 0.01, size: rand(2.5, 4.5) * u, u, dr: rand(0, 6.28) });
+    // lista de imágenes que faltan (desaparece sola cuando las subes)
+    const miss = ph ? missingFiles().filter((m) => !/tarta\/(base|arriba)\./.test(m)) : [];
+    if (miss.length) {
+      c.save();
+      const fs = clamp(w * 0.028, 10, 13), lines = ['Imágenes que faltan:'].concat(miss);
+      c.font = '600 ' + fs + 'px ui-monospace, Menlo, Consolas, monospace';
+      const bwid = Math.max.apply(null, lines.map((l) => c.measureText(l).width)) + 16, bhei = lines.length * fs * 1.35 + 10;
+      const px = Math.max(6, ox + bw / 2 - bwid / 2), py = oy + bh - bhei - 6;
+      c.fillStyle = 'rgba(10,5,25,.72)'; c.fillRect(px, py, bwid, bhei);
+      c.fillStyle = 'rgba(255,255,255,.85)'; c.textAlign = 'left'; c.textBaseline = 'top';
+      lines.forEach((l, i) => c.fillText(l, px + 8, py + 6 + i * fs * 1.35));
+      c.restore();
     }
+
+    if (live && DEBUG) {                              // ?debug=1 → cajas de cada pieza para ajustar config.js
+      c.save();
+      c.lineWidth = 1; c.font = '11px monospace'; c.fillStyle = '#0ff';
+      c.strokeStyle = 'rgba(0,255,255,.8)'; c.strokeRect(ox, oy, bw, bh); c.fillText('base', ox + 4, oy + 12);
+      c.strokeStyle = 'rgba(255,255,0,.8)'; c.strokeRect(tx, ty, tw, th); c.fillStyle = '#ff0'; c.fillText('arriba', tx + 4, ty + 12);
+      ks.forEach((k) => {
+        c.strokeStyle = 'rgba(255,0,255,.8)'; c.strokeRect(k.px - LAY.cw / 2, k.py - LAY.ch, LAY.cw, LAY.ch);
+        c.strokeStyle = 'rgba(255,128,0,.9)'; c.strokeRect(k.fx - LAY.fh * 0.3, k.fy - LAY.fh, LAY.fh * 0.6, LAY.fh);
+      });
+      c.fillStyle = '#fff'; c.fillText('escala ' + s.toFixed(2) + ' px/unidad · ' + Math.round(w) + 'x' + Math.round(h), 8, h - 8);
+      c.restore();
+    }
+  }
+
+  function cakeStep(t, dt) {
+    const f = dt / 16.67;
+    mouse.vx *= Math.pow(0.9, f); mouse.vy *= Math.pow(0.9, f);
+    fitLayout(cW, cH, CK.topR, CK.botR);
+    placeCandles(candles);
+    candles.forEach((k) => updateFlame(k, t, dt));
+    const c = cc;
+    c.setTransform(cDpr, 0, 0, cDpr, 0, 0);
+    c.clearRect(0, 0, cW, cH);
+    drawCakeScene(c, cW, cH, t, true, candles, CK.title, CK.titleTop);
+
+    if (blowing && !finished && t > lastOut + 1700 && candles.every((k) => !k.lit)) finishCake();
   }
 
   function finishCake() {
@@ -1111,70 +1159,7 @@
     }
   }
 
-  function cakeStep(t, dt) { if (cakeImgOn) cakeStepImg(t, dt); else cakeStepCode(t, dt); }
-
-  function cakeStepImg(t, dt) {
-    const f = dt / 16.67;
-    const c = cc, W = cv.width, H = cv.height, img = CAKEIMG.lit;
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.clearRect(0, 0, W, H);
-    if (CAKEIMG.back) { c.imageSmoothingEnabled = true; c.drawImage(CAKEIMG.back, 0, 0, W, H); }
-    c.fillStyle = 'rgba(6,3,22,.5)'; c.fillRect(0, 0, W, H);
-    const r = imgRect(img, W, H);
-    const fadeIn = clamp((t - cakeT0) / 900, 0, 1);
-    if (blowing) cakeMix = clamp((t - gustT0 - 650) / 900, 0, 1);
-
-    c.globalAlpha = fadeIn;
-    c.drawImage(img, r.left, r.top, r.dw, r.dh);
-    if (cakeMix > 0) {
-      if (CAKEIMG.off) { c.globalAlpha = fadeIn * cakeMix; c.drawImage(CAKEIMG.off, r.left, r.top, r.dw, r.dh); }
-      else { c.globalAlpha = 1; c.fillStyle = 'rgba(6,3,22,' + (0.55 * cakeMix).toFixed(3) + ')'; c.fillRect(r.left, r.top, r.dw, r.dh); }
-    }
-    c.globalAlpha = 1;
-
-    // brillo que parpadea y humo en cada mecha (solo si configuras tarta.velas)
-    const flick = 1 + 0.12 * Math.sin(t * 0.02 * (blowing ? 3 : 1)) + 0.08 * Math.sin(t * 0.053);
-    c.globalCompositeOperation = 'lighter';
-    imgCandles.forEach((k) => {
-      const px = r.left + k.x / 100 * r.dw, py = r.top + k.y / 100 * r.dh;
-      if (!k.done && blowing && t >= k.outAt) { k.done = true; spawnSmokeImg(px, py, r.dw); }
-      if (!k.done) {
-        const rad = r.dw * 0.09, a = (0.26 * flick * fadeIn).toFixed(3);
-        const g = c.createRadialGradient(px, py, 1, px, py, rad);
-        g.addColorStop(0, 'rgba(255,170,70,' + a + ')'); g.addColorStop(1, 'rgba(255,90,30,0)');
-        c.fillStyle = g; c.fillRect(px - rad, py - rad, rad * 2, rad * 2);
-      }
-    });
-    c.globalCompositeOperation = 'source-over';
-
-    for (let i = smokeImg.length - 1; i >= 0; i--) {
-      const p = smokeImg[i];
-      p.x += p.vx + Math.sin(t * 0.004 + p.dr) * 0.25 * p.u * f;
-      p.y += p.vy * f; p.size += 0.09 * p.u * f; p.life -= 0.0075 * f;
-      if (p.life <= 0) { smokeImg.splice(i, 1); continue; }
-      const a = clamp(p.life, 0, 1) * 0.22;
-      const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 2);
-      g.addColorStop(0, 'rgba(220,220,232,' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(220,220,232,0)');
-      c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, p.size * 2, 0, 6.2832); c.fill();
-    }
-
-    drawNameOnCake(c, r);
-
-    if (DEBUG) {   // ?debug=1 → rejilla del 10 % para colocar el nombre y las velas
-      c.save();
-      c.strokeStyle = 'rgba(255,255,255,.3)'; c.fillStyle = '#fff'; c.lineWidth = 1;
-      c.font = Math.max(10, Math.round(r.dw * 0.014)) + 'px monospace';
-      for (let p = 0; p <= 100; p += 10) {
-        const x = r.left + p / 100 * r.dw, y = r.top + p / 100 * r.dh;
-        c.beginPath(); c.moveTo(x, r.top); c.lineTo(x, r.top + r.dh); c.moveTo(r.left, y); c.lineTo(r.left + r.dw, y); c.stroke();
-        c.fillText(p, x + 3, r.top + 14); c.fillText(p, r.left + 3, y - 3);
-      }
-      c.restore();
-    }
-
-    if (blowing && !finished && t > lastOut + 1500) finishCake();
-  }
-
+  /* ----- Guardar la tarta como imagen ----- */
   function downloadCanvas(cnv) {
     try {
       cnv.toBlob((blob) => {
@@ -1190,54 +1175,21 @@
     }
   }
 
-  function saveCakePngImg() {
-    const img = CAKEIMG.lit;
-    const sc = Math.min(1, 1800 / img.naturalWidth);
-    const W = Math.round(img.naturalWidth * sc), H = Math.round(img.naturalHeight * sc);
-    const cnv = document.createElement('canvas');
-    cnv.width = W; cnv.height = H;
-    const c = cnv.getContext('2d');
-    c.drawImage(img, 0, 0, W, H);
-    drawNameOnCake(c, { left: 0, top: 0, dw: W, dh: H });
-    downloadCanvas(cnv);
-  }
-
-  /* ----- Guardar la tarta como imagen ----- */
   function saveCakePng() {
-    if (useCakeImage()) { saveCakePngImg(); return; }
     try {
-      if (!candles.length) makeCandles();
-      const W = 1200, H = 900, cnv = document.createElement('canvas');
+      const W = 1200, H = 1500, cnv = document.createElement('canvas');
       cnv.width = W; cnv.height = H;
       const c = cnv.getContext('2d');
       const g = c.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, '#1a0b2e'); g.addColorStop(1, '#4a1636');
       c.fillStyle = g; c.fillRect(0, 0, W, H);
-      const s = 1.4;
-      c.setTransform(s, 0, 0, s, (W - 800 * s) / 2, H * 0.52 - 350 * s);
-      const cs = candles.map((k) => Object.assign({}, k, { lit: true, size: 1, lean: 0, vel: 0, agit: 0, fl: 1, sway: 0 }));
-      drawCakeBody(c);
-      cs.forEach((k) => drawCandle(c, k));
-      c.globalCompositeOperation = 'lighter';
-      c.globalAlpha = 0.4;
-      cs.forEach((k) => drawGlow(c, k));
-      c.globalAlpha = 1;
-      c.globalCompositeOperation = 'source-over';
-      cs.forEach((k) => drawFlame(c, k, 0));
-      c.setTransform(1, 0, 0, 1, 0, 0);
-      c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillStyle = '#ffe7a8';
-      fitText(c, '¡Feliz cumpleaños, ' + NAME + '!', W - 160, 54, '"Cinzel Decorative", Georgia, serif');
-      c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 10;
-      c.fillText('¡Feliz cumpleaños, ' + NAME + '!', W / 2, 70);
-      cnv.toBlob((blob) => {
-        if (!blob) return;
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'tarta-' + NAME.replace(/[^\wÁÉÍÓÚÜÑáéíóúüñ-]+/g, '_') + '.png';
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      }, 'image/png');
+      unitLayout();
+      const ks = UL.ks.map((p, i) => ({ ux: p.ux, uy: p.uy, color: PALETTE[i % PALETTE.length], lit: true, size: 1, lean: 0, vel: 0, agit: 0, fl: 1, sway: 0, frame: 0, ember: 0, ph: 0, px: 0, py: 0, fx: 0, fy: 0 }));
+      const tl = titleLayout(c, W), titleTop = 70;
+      fitLayout(W, H, titleTop + tl.h + 50, 70);
+      placeCandles(ks);
+      drawCakeScene(c, W, H, 0, false, ks, tl, titleTop);
+      downloadCanvas(cnv);
     } catch (e) { console.error(e); }
   }
 

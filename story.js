@@ -14,9 +14,10 @@
 
    IMÁGENES (se buscan en assets/img/ ):
      fondos     bg/b01 … b14         (.webp/.jpg/.png)
-     CG         cg/cg01 … cg08       (.webp/.jpg/.png)  (cg08 = tarta, aparte)
+     CG         cg/cg01 … cg07       (.webp/.jpg/.png)
      sprites    char/s01, t02, j03…  (.png/.webp)
-     interfaz   ui/u01 … u06         (.png/.webp)
+     interfaz   ui/u01, u02, u05, u06, petalo1, petalo2, petalo3  (.png/.webp)
+     tarta      tarta/base, arriba, vela, llama1 … llama3 (hasta llama8)  (.png/.webp)
    ============================================================ */
 
 window.ASSETS = {
@@ -40,8 +41,7 @@ window.ASSETS = {
     cg04: "Julián herido", cg05: "Tella en el borde", cg06: "La sangre al amanecer", cg07: "Reunión"
   },
   ui: {
-    u01: "Cuaderno de pistas", u02: "Tarjeta de pista", u03: "Pétalo lleno",
-    u04: "Pétalo vacío", u05: "Marco de diálogo", u06: "Pantalla de fracaso"
+    u01: "Cuaderno de pistas", u02: "Tarjeta de pista", petalo1: "Pétalo 1", petalo2: "Pétalo 2", petalo3: "Pétalo 3", u05: "Marco de diálogo", u06: "Pantalla de fracaso"
   },
   poses: {
     s01: ["Scarlett", "Neutral"], s02: ["Scarlett", "Asustada"], s03: ["Scarlett", "Decidida"],

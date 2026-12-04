@@ -160,7 +160,10 @@ input { font: inherit; }
   transition: transform .3s, opacity .3s;
 }
 .petal.empty { background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .35); filter: none; }
-.petal.img { border-radius: 0; border: 0; background-color: transparent; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.petal.img { width: 24px; height: 28px; transform: none; filter: drop-shadow(0 0 5px rgba(255,80,120,.5)); border-radius: 0; border: 0; background-color: transparent; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.petal.img.empty { background-color: transparent; border: 0; filter: grayscale(1) brightness(.6) opacity(.45); }
+.petal.miss { position: relative; width: 24px; height: 28px; margin-bottom: 10px; }
+.petal.miss::after { content: attr(data-name); position: absolute; top: 100%; left: 50%; transform: translateX(-50%); font: 600 8px ui-monospace, monospace; color: #fff; white-space: nowrap; text-shadow: 0 1px 3px #000; }
 .petal.lost { animation: lose .6s ease; }
 @keyframes lose { 0% { transform: rotate(-20deg) scale(1.5); } 100% { transform: rotate(-20deg) scale(1); } }
 .hud-right { margin-left: auto; display: flex; gap: 8px; pointer-events: auto; }
@@ -369,18 +372,25 @@ input { font: inherit; }
 #post .btn { animation: rise 1s 4s both; margin-top: 12px; }
 
 /* ---------- Tarta ---------- */
-#cake-scene { position: absolute; inset: 0; z-index: 15; transition: opacity .9s ease; }
+#cake-scene { position: absolute; inset: 0; z-index: 15; transition: opacity .9s ease; padding-top: env(safe-area-inset-top); display: flex; flex-direction: column; }
+#cake-scene[hidden] { display: none; }
 #cake-scene.fade { opacity: 0; }
 #cake { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+#cake-foot {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 0 16px max(16px, calc(env(safe-area-inset-bottom) + 10px));
+  pointer-events: none;
+}
 #cake-hint {
-  position: absolute; top: max(4%, calc(env(safe-area-inset-top) + 12px)); left: 0; right: 0; padding: 0 16px; text-align: center;
-  font-size: clamp(17px, 2.8vw, 28px); font-style: italic; color: var(--gold2);
-  text-shadow: 0 2px 10px #000; pointer-events: none; white-space: pre-line; line-height: 1.35;
+  margin: 0; text-align: center; max-width: 720px;
+  font-size: clamp(15px, 2.4vw, 24px); font-style: italic; color: var(--gold2);
+  text-shadow: 0 2px 10px #000; white-space: pre-line; line-height: 1.3;
   transition: opacity .6s ease;
 }
 #cake-hint.gone, #blow.gone { opacity: 0; pointer-events: none; }
-#blow { position: absolute; bottom: max(5%, calc(env(safe-area-inset-bottom) + 16px)); left: 50%; transform: translateX(-50%); z-index: 2; }
-#blow:hover:not(:disabled) { transform: translateX(-50%) translateY(-2px) scale(1.03); }
+#blow { pointer-events: auto; }
+#game.cake-on #chars { opacity: 0; transition: opacity .4s; }
 
 #music {
   position: absolute; right: 14px; bottom: 14px; z-index: 60;
@@ -441,8 +451,9 @@ input { font: inherit; }
   .hourglass-card { padding: 18px 22px; gap: 10px; }
   #end-title { font-size: 26px; }
   .end-card { padding: 16px 22px; gap: 10px; }
-  #cake-hint { font-size: 14px; top: 3%; }
-  #blow { bottom: 3%; padding: 8px 24px; min-height: 0; }
+  #cake-hint { font-size: 13px; }
+  #cake-foot { gap: 6px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  #blow { padding: 8px 24px; min-height: 0; }
 }
 
 /* iPhone con Dynamic Island / pantallas muy estrechas */

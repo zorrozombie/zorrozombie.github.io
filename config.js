@@ -14,7 +14,7 @@ window.CONFIG = {
   // «Este juego está dedicado a Estela ♥». Déjalo vacío ("") para ocultarlo.
   dedicatoria: "Estela",
 
-  // Número de velas de la tarta (1 a 12). Solo se usa en la tarta dibujada por código.
+  // Número de velas de la tarta (1 a 12). Número de velas si tarta.velas.cantidad es 0.
   edad: 5,
 
   // Pétalos de toda la partida.
@@ -55,27 +55,25 @@ window.CONFIG = {
   musica: "",
 
   /* ----------------------------------------------------------
-     LA TARTA
-     Si existe la imagen  cg/cg08  (tarta con las velas encendidas),
-     el juego la usa. Si no existe, dibuja la tarta por código.
-     Recomendado además:  cg/cg08_off  (la misma tarta con las velas apagadas).
+     LA TARTA (en capas: cada pieza es una imagen en assets/img/tarta/)
+       tarta/base      piso de abajo
+       tarta/arriba    piso de arriba
+       tarta/vela      una vela (se repite para todas)
+       tarta/llama1, llama2, llama3 … (hasta llama8)  fuego: mínimo 3 fotogramas
+     Si falta alguna se dibuja una silueta con el nombre del archivo.
+     «¡Feliz cumpleaños, Estela!» se escribe arriba, fuera de la tarta.
+     Todo en porcentajes → se adapta a cualquier pantalla.
+     Con ?debug=1 en la URL se ven las cajas de cada pieza para ajustar.
      ---------------------------------------------------------- */
   tarta: {
-    // "auto" = imagen si existe, si no código · "imagen" · "codigo"
-    modo: "auto",
-
-    // Dónde se escribe "¡Feliz cumpleaños, Estela!" sobre la imagen.
-    // x, y y ancho son porcentajes de la imagen (0-100). rotacion en grados.
-    nombre: { mostrar: true, x: 50, y: 56, ancho: 34, rotacion: 0, color: "#f7d98a" },
-
-    // Posición de cada mecha (porcentajes de la imagen). OPCIONAL:
-    // con esto se añade un brillo que parpadea y humo al soplar.
-    // Ejemplo: [{ x: 41, y: 38 }, { x: 46, y: 36 }, { x: 50, y: 35 }, { x: 54, y: 36 }, { x: 59, y: 38 }]
-    velas: [],
-
-    // En el móvil en vertical la imagen se amplía (1 = entera, 2 = más cerca)
-    // y "foco" es el punto horizontal de la imagen que queda centrado (0-100).
-    zoomMovil: 1.9,
-    foco: 50
+    // Piso de arriba: ancho respecto a la base (%) y cuánto se hunde en ella (% de su alto)
+    arriba: { ancho: 72, solape: 8 },
+    // Velas: cantidad (0 = usa "edad"), x1..x2 = tramo horizontal sobre el piso de arriba (%),
+    // y = altura de su base sobre el piso (% desde su borde superior), curva = arco, alto = % del ancho del piso
+    velas: { cantidad: 0, x1: 16, x2: 84, y: 22, curva: 6, alto: 26 },
+    // Llama: alto respecto a la vela (%) y cuánto se hunde en la mecha (%)
+    llama: { alto: 60, baja: 14 },
+    // Color del título
+    titulo: { color: "#f7d98a" }
   }
 };

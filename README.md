@@ -20,9 +20,10 @@ README.md       Este archivo
 IMAGENES.md     Lista exacta de imágenes y cómo nombrarlas
 assets/img/
   bg/           Fondos        b01 … b14
-  cg/           Ilustraciones cg01 … cg08 (+ cg08_off)
+  cg/           Ilustraciones cg01 … cg07
+  tarta/        base, arriba, vela, llama1 … llama3
   char/         Sprites       s01, t02, j03, …
-  ui/           Interfaz      u01 … u06
+  ui/           Interfaz      u01, u02, u05, u06, petalo1 … petalo3
 ```
 
 ## 2. Publicarlo en GitHub Pages
@@ -47,39 +48,40 @@ Para probarlo en local, desde la carpeta: `python3 -m http.server 8000` y abre `
 - **Guardado automático** en el navegador (`localStorage`, clave `caraval-cinco-noches-save`). En el título aparece «Continuar». «Volver a jugar» lo reinicia.
 - **Final:** tarta con velas, mensaje, firma, escena post-créditos con una carta de Tella y pétalos de rosa cayendo.
 
-## 4. La tarta final
+## 4. La tarta final (en capas)
 
-### 4.1 Dos modos (automático)
-| Modo | Cuándo | Qué hace |
-|---|---|---|
-| **Imagen** | Existe `assets/img/cg/cg08.(webp/jpg/png)` | Muestra tu ilustración, escribe «¡Feliz cumpleaños, NOMBRE!» encima y, al pulsar **Soplar**, hace un fundido a `cg08_off` (velas apagadas). Añade brillo parpadeante y humo si defines `tarta.velas`. |
-| **Código** | No existe `cg08` | Dibuja una tarta en canvas con llamas que se mueven al pasar el ratón sobre ellas (física de muelle), humo y sonido de soplido. Soplar las apaga. |
+La tarta se compone de **piezas independientes**, cada una con su imagen en `assets/img/tarta/` (PNG con transparencia):
 
-Con `tarta.modo` puedes forzar `"imagen"` o `"codigo"`.
+| Archivo | Qué es |
+|---|---|
+| `tarta/base` | El piso de abajo |
+| `tarta/arriba` | El piso de arriba |
+| `tarta/vela` | UNA vela; se repite para todas (una por cada año de `edad`, o `tarta.velas.cantidad`) |
+| `tarta/llama1`, `llama2`, `llama3` | Fotogramas del fuego (mínimo 3; admite hasta `llama8`) |
 
-### 4.2 Colocar el nombre y las velas sobre tu imagen
-Abre `https://zorrozombie.github.io/?ir=cake&debug=1`. Se dibuja una rejilla con el 10 % de separación. Mira en qué porcentaje (0–100) cae el sitio del nombre y cada mecha, y ajusta en `config.js`:
+- **Fuego interactivo:** al acercar el ratón (o pasar el dedo) a una llama, esta se inclina y **cambia de fotograma sin parar** (llama1 → llama3 → llama2…), simulando el movimiento. En reposo parpadea despacio. Al pulsar **Soplar** se doblan, se apagan una a una y sale humo. Cada vela es independiente.
+- **El texto «¡Feliz cumpleaños, NOMBRE!»** se escribe por código **arriba y fuera de la tarta** (si no cabe en una línea, se parte en dos).
+- **Si falta una imagen** se dibuja una silueta con el nombre del archivo (y una lista de lo que falta). Cuando subes el archivo, la silueta desaparece sola.
+- **Adaptable:** todo se mide en porcentajes y se reescala a cada pantalla (móvil vertical y horizontal, ordenador). La tarta nunca se tapa con el título ni con el botón.
+
+### 4.1 Ajustar la colocación
+Abre `https://zorrozombie.github.io/?ir=cake&debug=1`: se dibujan las cajas de cada pieza (base, arriba, velas y llamas). Ajusta en `config.js`:
 
 ```js
 tarta: {
-  modo: "auto",
-  nombre: { mostrar: true, x: 50, y: 56, ancho: 34, rotacion: 0, color: "#f7d98a" },
-  velas: [ { x: 41, y: 38 }, { x: 46, y: 36 }, { x: 50, y: 35 }, { x: 54, y: 36 }, { x: 59, y: 38 } ],
-  zoomMovil: 1.9,   // zoom en móvil vertical (1 = imagen entera)
-  foco: 50          // punto horizontal que queda centrado en móvil
+  arriba: { ancho: 72, solape: 8 },   // ancho del piso de arriba (% de la base) y cuánto se hunde en ella (%)
+  velas:  { cantidad: 0, x1: 16, x2: 84, y: 22, curva: 6, alto: 26 },
+  llama:  { alto: 60, baja: 14 },     // alto respecto a la vela (%) y cuánto se hunde en la mecha (%)
+  titulo: { color: "#f7d98a" }
 }
 ```
+Las proporciones salen del tamaño real de cada imagen, así que puedes usar el tamaño que quieras.
 
-### 4.3 ¿Se pueden animar las llamas al pasar el ratón cambiando solo imágenes?
-**Sí, es posible**, pero no con `cg08` tal como está, porque ahí las llamas ya están pintadas dentro de la tarta. Haría falta:
-1. Una imagen de la tarta **sin llamas** (solo con las mechas).
-2. Dos o tres imágenes PNG transparentes de una llama (por ejemplo `llama1`, `llama2`, `llama3`) con ligeras variaciones.
-3. Colocar una llama sobre cada mecha (coordenadas en %, como en `tarta.velas`) y, al hacer hover (o con un temporizador), alternar `llama1 → llama2 → llama3` cada ~100 ms. Al pulsar Soplar, se ocultan las llamas.
+### 4.2 Pétalos
+`ui/petalo1`, `ui/petalo2`, `ui/petalo3` son tres pétalos distintos. Se usan en el **contador** (el pétalo gastado se ve apagado y en gris) y son los mismos que **caen al final** del juego. Si faltan, se ve una silueta rosa con el nombre del archivo.
 
-No está implementado: la versión actual usa la imagen completa y, opcionalmente, un brillo y humo por código. Se puede añadir más adelante.
-
-### 4.4 Guardar la tarta como imagen
-El botón «Guardar la tarta como imagen» genera un PNG (`tarta-NOMBRE.png`). Con imágenes, estas deben estar en el **mismo dominio** (o en un servidor con CORS activado); si no, el navegador bloquea la exportación y se avisa con un mensaje.
+### 4.3 Guardar la tarta como imagen
+El botón «Guardar la tarta como imagen» genera un PNG (`tarta-NOMBRE.png`) con el título, la tarta y las velas encendidas. Las imágenes deben estar en el **mismo dominio** (o en un servidor con CORS); si no, el navegador bloquea la exportación y se avisa.
 
 ## 5. Referencia de `config.js`
 
@@ -90,7 +92,7 @@ El botón «Guardar la tarta como imagen» genera un PNG (`tarta-NOMBRE.png`). C
 | `dedicatoria` | Sale en la pantalla de inicio: «Este juego está dedicado a Estela ♥». Vacío = oculto |
 | `fondoFoco` | Qué punto de cada fondo debe verse en pantallas estrechas (por defecto el centro). Ej.: `{ b05: "35% 50%" }` |
 | `mensajeFinal` | Lista de párrafos del mensaje final |
-| `edad` | Número de velas de la tarta por código (1–12) |
+| `edad` | Número de velas (1–12) si `tarta.velas.cantidad` es 0 |
 | `petalos` | Pétalos de toda la partida (3) |
 | `imageBase` | Carpeta o URL base de las imágenes (`assets/img/`) |
 | `bgExt` / `charExt` | Extensiones que se prueban, en orden |
@@ -125,16 +127,16 @@ Comprobar integridad tras editar: cada `next` debe existir, cada elección tener
 ## 7. Atajos por URL (para probar)
 - `?nombre=Ana` — nombre por defecto.
 - `?ir=nombre` — saltar a un nodo (`c1`…`c5` elecciones, `cake` tarta, `end` final, etc.).
-- `?debug=1` — rejilla sobre la tarta (con `?ir=cake`).
+- `?debug=1` — cajas de cada pieza de la tarta (con `?ir=cake`).
 
 ## 8. Imágenes
-Lista completa y nombres exactos en **IMAGENES.md**: 14 fondos, 8 CG (+`cg08_off`), 44 sprites y 5 de interfaz. Las minúsculas importan en GitHub Pages. Si falta una imagen, el juego usa degradados o siluetas con una etiqueta y sigue funcionando. Si no puedes subir imágenes a GitHub, mira las alternativas al final de IMAGENES.md (`imageBase`).
+Lista completa y nombres exactos en **IMAGENES.md**: 14 fondos, 7 CG, 44 sprites, 3 pétalos + 3 de interfaz y 6 piezas de tarta (base, arriba, vela, 3 llamas). Las minúsculas importan en GitHub Pages. Si falta una imagen, el juego usa degradados o siluetas con una etiqueta y sigue funcionando. Si no puedes subir imágenes a GitHub, mira las alternativas al final de IMAGENES.md (`imageBase`).
 
 ## 9. Diseño adaptable (iPhone 16 y otros)
 - Probado con viewports de 393×852 (vertical) y 852×393 (horizontal) y escritorio.
 - Altura con `100dvh` y ajuste a `visualViewport`, de modo que el teclado al escribir el nombre no tapa el campo.
 - Márgenes de zona segura (`env(safe-area-inset-*)`) para notch e isla dinámica.
-- En vertical, las ilustraciones se muestran enteras (`contain`) y la tarta se amplía (`zoomMovil`).
+- En vertical, las ilustraciones se muestran enteras (`contain`) y la tarta se reescala para caber entre el título y el botón.
 - Pantallas táctiles: botones de al menos 44 px; sin zoom por doble toque; sin rebote de scroll.
 - Horizontal bajo: diálogo compacto y elecciones en dos columnas.
 - Consejo: en Safari, *Compartir → Añadir a pantalla de inicio* abre el juego a pantalla completa.

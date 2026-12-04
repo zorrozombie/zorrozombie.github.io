@@ -19,7 +19,7 @@ Extensiones que se prueban solas: fondos y CG `webp → jpg → png`; sprites e 
 
 ---
 
-## Lo que el juego usa de verdad: 71 imágenes (+1 recomendada, +1 opcional)
+## Lo que el juego usa de verdad: 14 fondos + 7 CG + 44 sprites + 7 de interfaz + 6 de tarta = 78 imágenes (+ llamas 4–8 y u05 opcionales)
 
 ### Fondos: 14 de 14
 
@@ -43,12 +43,10 @@ Extensiones que se prueban solas: fondos y CG `webp → jpg → png`; sprites e 
 Si quieres generar menos: `b10` y `b13` se pueden sustituir con
 `alias: { b10: "bg/b09", b13: "cg/cg06" }` en `config.js`.
 
-### Ilustraciones CG: 8 de 8 (+1 recomendada)
+### Ilustraciones CG: 7 de 7
 
 | Archivo | Escena |
 |---|---|
-| `cg/cg08` | **La tarta con las velas encendidas** (16:9). Deja libre la cinta/zona central para el nombre: lo escribe el código |
-| `cg/cg08_off` | **Recomendada:** la misma tarta con las velas apagadas y hilos de humo. Prompt: «Same image, but change only: all candle flames are out, thin smoke wisps rising from the wicks, scene slightly darker» |
 | `cg/cg01` | Prólogo: las cartas sin respuesta y el sobre dorado con las tres entradas |
 | `cg/cg02` | Prólogo: Scarlett despierta en la barca, en el mar rosa, con Julián |
 | `cg/cg03` | Noche 3: el humo de incienso de Nigel mientras Scarlett responde (tu CG de la visión de Nigel) |
@@ -57,9 +55,19 @@ Si quieres generar menos: `b10` y `b13` se pueden sustituir con
 | `cg/cg06` | Noche 5: Scarlett le da su sangre a Tella al amanecer |
 | `cg/cg07` | Final: reunión de todos, antes de la tarta |
 
-**La tarta:** si existe `cg08`, el juego la usa (nombre escrito encima, fundido a `cg08_off`
-al soplar). Si no existe, dibuja una tarta por código con llamas que reaccionan al ratón.
-Cómo colocar el nombre y las velas: ver el README (`?ir=cake&debug=1`).
+### La tarta en capas: 6 imágenes (carpeta `assets/img/tarta/`, PNG transparente)
+
+| Archivo | Qué es |
+|---|---|
+| `tarta/base` | Piso de abajo (recortado, sin fondo) |
+| `tarta/arriba` | Piso de arriba (sin fondo) |
+| `tarta/vela` | Una sola vela, vertical y sin llama (el juego la repite en todas) |
+| `tarta/llama1` | Fuego, fotograma 1 (reposo) |
+| `tarta/llama2` | Fuego, fotograma 2 (ligeramente distinto) |
+| `tarta/llama3` | Fuego, fotograma 3 (ligeramente distinto) |
+| `tarta/llama4` … `llama8` | **Opcional:** más fotogramas para un movimiento más fluido |
+
+Las llamas deben tener la base (la mecha) centrada abajo. El título «¡Feliz cumpleaños, NOMBRE!» lo escribe el código arriba, así que **no lo incluyas en la imagen**. Colocación: ver el README (`?ir=cake&debug=1`).
 
 ### Sprites de personajes: 44 de 49
 
@@ -83,16 +91,23 @@ Cómo colocar el nombre y las velas: ver el README (`?ir=cake&debug=1`).
 La abuela y las voces sin cuerpo (dependienta, cerrojo, reloj) no llevan sprite: salen como texto.
 (Tu pack decía 52 sprites, pero al sumar las poses de la lista salen 49.)
 
-### Interfaz: 5 de 6 (+1 opcional)
+### Interfaz: 7 (+1 opcional)
 
 | Archivo | Uso |
 |---|---|
 | `ui/u01` | Fondo del cuaderno de pistas (botón 📖) |
 | `ui/u02` | Fondo de la tarjeta de pista que aparece al conseguirla |
-| `ui/u03` | Pétalo lleno (contador de pétalos) |
-| `ui/u04` | Pétalo vacío |
+| `ui/petalo1` | Pétalo 1 (contador y pétalos que caen al final) |
+| `ui/petalo2` | Pétalo 2 |
+| `ui/petalo3` | Pétalo 3 |
 | `ui/u06` | Fondo de la pantalla «El reloj de arena se ha agotado» |
 | `ui/u05` | **Opcional:** marco del cuadro de diálogo. Solo se usa si pones `marcoDialogo: true`; por defecto el marco se dibuja con CSS, que se adapta mejor a cualquier pantalla |
+
+### Fondos: ¿cuántos hacen falta de verdad?
+
+Revisando dónde ocurre cada escena, **los 14 son necesarios** y cubren la historia con coherencia: terraza de Dragna (b01), playa y mar (b02), balcón de Rupert (b03), exterior de la Serpiente (b04), habitación (b05), taberna (b06), calle de gofres/tiovivo (b07), tienda de cristal (b08), carpa de Nigel (b09), patio de carpas (b10), pasillos del castillo (b11), balcón de estrellas (b12), calle al amanecer (b13) y sala de baile (b14). Con menos, habría escenas en un lugar equivocado.
+
+Para el **máximo de coherencia** convendría añadir 3 más (opcionales, hoy se reutilizan otros): una tienda de relojes (ahora usa b02), una sombrerería (ahora usa b08, la tienda de cristal) y unos túneles oscuros (ahora usan b11, los pasillos). Total ideal: 17. Hasta tenerlos, no falta nada: el juego funciona con los 14.
 
 ### No hacen falta
 
