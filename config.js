@@ -71,7 +71,7 @@ window.CONFIG = {
      ---------------------------------------------------------- */
   tarta: {
     // Piso de arriba: ancho respecto a la base (%) y cuánto se hunde en ella (% del alto de la BASE)
-    arriba: { ancho: 70, solape: 12 },
+    arriba: { ancho: 70, solape: 20 },
     // Velas: cantidad (0 = usa "edad"), x1..x2 = tramo horizontal sobre el piso de arriba (%),
     // y = altura de su base sobre el piso (% desde su borde superior), curva = arco, alto = % del ancho del piso
     velas: { cantidad: 3, x1: 30, x2: 70, y: 24, curva: 3, alto: 22 },
