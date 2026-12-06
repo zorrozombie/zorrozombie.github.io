@@ -19,9 +19,9 @@ Extensiones que se prueban solas: fondos y CG `webp → jpg → png`; sprites e 
 
 ---
 
-## Lo que el juego usa de verdad: 14 fondos + 7 CG + 44 sprites + 7 de interfaz + 6 de tarta = 78 imágenes (+ llamas 4–8 y u05 opcionales)
+## Lo que el juego usa de verdad: 17 fondos (+1 opcional) + 7 CG + 44 sprites + 7 de interfaz + 6 de tarta = 81 imágenes (+ b18 y llamas 4–8 y u05 opcionales) 
 
-### Fondos: 14 de 14
+### Fondos: 17 de 17
 
 | Archivo | Escena donde sale |
 |---|---|
@@ -32,13 +32,17 @@ Extensiones que se prueban solas: fondos y CG `webp → jpg → png`; sprites e 
 | `bg/b05` | Noche 1: habitación revuelta (y elección 1) · Noche 2: vuelta a la posada · Noche 4: cuarto con el conde |
 | `bg/b06` | Noche 2: Taberna de Cristal (y elección 2) |
 | `bg/b07` | Noche 2: calle de gofres y tiovivo de rosas |
-| `bg/b08` | Noche 2: tienda de cristal y balanza · Noche 4: sombrerería |
+| `bg/b08` | Noche 2: tienda de cristal y balanza |
 | `bg/b09` | Noche 3: carpa de Nigel (y elección 3) |
 | `bg/b10` | Noche 3: patio de las carpas (carpa de los besos) |
-| `bg/b11` | Noche 4: pasillos del castillo · Noche 5: túneles (Legend y Julián) |
+| `bg/b11` | Noche 4: pasillos del castillo (el gobernador y el conde los alcanzan) |
 | `bg/b12` | Noche 5: balcón de estrellas (y elección 5) |
 | `bg/b13` | Noche 5: calle al amanecer (tras el salto de fe) |
 | `bg/b14` | Final: sala de baile, **detrás de la tarta** |
+| `bg/b15` | **Nuevo** · Prólogo: tienda de relojes abandonada con chimenea (isla de los Sueños; ropa seca, rosas y nota de Legend) |
+| `bg/b16` | **Nuevo** · Noche 4: **interior** de la sombrerería (sombreros de colores, pajareras de cintas, botones de oro; aparece Legend) |
+| `bg/b18` | **Opcional** · Noche 4: **exterior** de la sombrerería (cuando Scarlett y Julián llegan): edificio con forma de sombrero de copa, flores negras y lluvia de plata. Si no lo subes, se ve un degradado con el nombre; o usa `alias: { b18: "bg/b16" }` |
+| `bg/b17` | **Nuevo** · Noche 5: túneles oscuros bajo el castillo (Scarlett sigue a Julián; aparece Legend) |
 
 Si quieres generar menos: `b10` y `b13` se pueden sustituir con
 `alias: { b10: "bg/b09", b13: "cg/cg06" }` en `config.js`.
@@ -103,11 +107,11 @@ La abuela y las voces sin cuerpo (dependienta, cerrojo, reloj) no llevan sprite:
 | `ui/u06` | Fondo de la pantalla «El reloj de arena se ha agotado» |
 | `ui/u05` | **Opcional:** marco del cuadro de diálogo. Solo se usa si pones `marcoDialogo: true`; por defecto el marco se dibuja con CSS, que se adapta mejor a cualquier pantalla |
 
-### Fondos: ¿cuántos hacen falta de verdad?
+### Fondos: ¿por qué 17?
 
-Revisando dónde ocurre cada escena, **los 14 son necesarios** y cubren la historia con coherencia: terraza de Dragna (b01), playa y mar (b02), balcón de Rupert (b03), exterior de la Serpiente (b04), habitación (b05), taberna (b06), calle de gofres/tiovivo (b07), tienda de cristal (b08), carpa de Nigel (b09), patio de carpas (b10), pasillos del castillo (b11), balcón de estrellas (b12), calle al amanecer (b13) y sala de baile (b14). Con menos, habría escenas en un lugar equivocado.
+Cada lugar distinto de la historia tiene ya su propio fondo, sin reutilizar uno en un sitio equivocado: terraza de Dragna (b01), playa y mar (b02), balcón de Rupert (b03), exterior de la Serpiente (b04), habitación (b05), taberna (b06), calle de gofres/tiovivo (b07), tienda de cristal (b08), carpa de Nigel (b09), patio de carpas (b10), pasillos del castillo (b11), balcón de estrellas (b12), calle al amanecer (b13), sala de baile (b14), **tienda de relojes (b15)**, **sombrerería (b16)** y **túneles (b17)**.
 
-Para el **máximo de coherencia** convendría añadir 3 más (opcionales, hoy se reutilizan otros): una tienda de relojes (ahora usa b02), una sombrerería (ahora usa b08, la tienda de cristal) y unos túneles oscuros (ahora usan b11, los pasillos). Total ideal: 17. Hasta tenerlos, no falta nada: el juego funciona con los 14.
+Si todavía no tienes b15, b16 o b17, el juego usa un degradado con el nombre del archivo y sigue funcionando; o puedes reutilizar otro fondo con `alias`, por ejemplo `alias: { b15: "bg/b02", b16: "bg/b08", b17: "bg/b11" }`.
 
 ### No hacen falta
 

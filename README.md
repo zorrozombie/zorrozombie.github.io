@@ -19,7 +19,7 @@ game.js         El motor del juego
 README.md       Este archivo
 IMAGENES.md     Lista exacta de imágenes y cómo nombrarlas
 assets/img/
-  bg/           Fondos        b01 … b14
+  bg/           Fondos        b01 … b17
   cg/           Ilustraciones cg01 … cg07
   tarta/        base, arriba, vela, llama1 … llama3
   char/         Sprites       s01, t02, j03, …
@@ -130,7 +130,7 @@ Comprobar integridad tras editar: cada `next` debe existir, cada elección tener
 - `?debug=1` — cajas de cada pieza de la tarta (con `?ir=cake`).
 
 ## 8. Imágenes
-Lista completa y nombres exactos en **IMAGENES.md**: 14 fondos, 7 CG, 44 sprites, 3 pétalos + 3 de interfaz y 6 piezas de tarta (base, arriba, vela, 3 llamas). Las minúsculas importan en GitHub Pages. Si falta una imagen, el juego usa degradados o siluetas con una etiqueta y sigue funcionando. Si no puedes subir imágenes a GitHub, mira las alternativas al final de IMAGENES.md (`imageBase`).
+Lista completa y nombres exactos en **IMAGENES.md**: 17 fondos, 7 CG, 44 sprites, 3 pétalos + 3 de interfaz y 6 piezas de tarta (base, arriba, vela, 3 llamas). Las minúsculas importan en GitHub Pages. Si falta una imagen, el juego usa degradados o siluetas con una etiqueta y sigue funcionando. Si no puedes subir imágenes a GitHub, mira las alternativas al final de IMAGENES.md (`imageBase`).
 
 ## 9. Diseño adaptable (iPhone 16 y otros)
 - Probado con viewports de 393×852 (vertical) y 852×393 (horizontal) y escritorio.

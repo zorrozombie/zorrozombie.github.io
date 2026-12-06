@@ -13,7 +13,7 @@
      bg, cg, left, right, night, pal, start, clue, flash, sfx
 
    IMÁGENES (se buscan en assets/img/ ):
-     fondos     bg/b01 … b14         (.webp/.jpg/.png)
+     fondos     bg/b01 … b18         (.webp/.jpg/.png)
      CG         cg/cg01 … cg07       (.webp/.jpg/.png)
      sprites    char/s01, t02, j03…  (.png/.webp)
      interfaz   ui/u01, u02, u05, u06, petalo1, petalo2, petalo3  (.png/.webp)
@@ -25,16 +25,19 @@ window.ASSETS = {
     b01: "Terraza Dragna", b02: "Mar y barca (playa del Ojo y sueño)", b03: "Balcón de Rupert",
     b04: "La Serpiente de Cristal (exterior)", b05: "Habitación revuelta",
     b06: "Taberna de Cristal", b07: "Calle de gofres y tiovivo de rosas",
-    b08: "Tienda de cristal / sombrerería", b09: "Carpa de Nigel",
-    b10: "Patio de las carpas (carpa de los besos)", b11: "Pasillos y túneles del Castillo Maldito",
-    b12: "Balcón de estrellas", b13: "Calle al amanecer", b14: "Sala de baile"
+    b08: "Tienda de cristal", b09: "Carpa de Nigel",
+    b10: "Patio de las carpas (carpa de los besos)", b11: "Pasillos del Castillo Maldito",
+    b12: "Balcón de estrellas", b13: "Calle al amanecer", b14: "Sala de baile",
+    b15: "Tienda de relojes abandonada (isla de los Sueños)", b16: "Sombrerería (interior)", b18: "Sombrerería (exterior, opcional)",
+    b17: "Túneles bajo el castillo (noche 5)"
   },
   bgc: {
     b01: ["#2a1a3a", "#6b4a7a"], b02: ["#10315a", "#d46a9a"], b03: ["#3a0d1a", "#8a2a3a"],
     b04: ["#0d2a4a", "#6f8fb8"], b05: ["#2a1020", "#7a2d4a"], b06: ["#3a2410", "#c98a3a"],
     b07: ["#3a1030", "#d06a7a"], b08: ["#2a2a4a", "#c9a6d6"], b09: ["#1a0a2a", "#4a2060"],
     b10: ["#0a3a2a", "#2a8a6a"], b11: ["#2a0508", "#7a1018"], b12: ["#050a2a", "#1a2a7a"],
-    b13: ["#5a2a3a", "#f2c46d"], b14: ["#2a1020", "#7a2d4a"]
+    b13: ["#5a2a3a", "#f2c46d"], b14: ["#2a1020", "#7a2d4a"],
+    b15: ["#2a1608", "#c98a3a"], b16: ["#1a1a3a", "#9a6ad6"], b17: ["#05030a", "#3a1a2a"], b18: ["#10102a", "#6a4a9a"]
   },
   cg: {
     cg01: "Las cartas y la invitación", cg02: "En la barca", cg03: "El humo de Nigel",
@@ -418,6 +421,7 @@ window.STORY = {
     next: "p58"
   },
   p58: {
+    bg: "b15",
     who: null,
     text: "Una tienda de relojes abandonada, con chimenea encendida. Sobre la mesa: ropa seca, rosas rojas y una nota de bordes dorados.",
     next: "p59"
@@ -1311,7 +1315,7 @@ window.STORY = {
     next: "n4a"
   },
   n4a: {
-    bg: "b08",
+    bg: "b18",
     cg: null,
     night: 4,
     start: true,
@@ -1352,6 +1356,7 @@ window.STORY = {
     next: "n47"
   },
   n47: {
+    bg: "b16",
     right: "c01",
     who: null,
     text: "Dentro, sombreros de colores, pajareras de cintas y botones de oro. Junto a una pared, un caballero con frac rojo oscuro, sombrero de copa y un parche negro en el ojo. Su otro ojo es verde como una esmeralda.",
@@ -1553,7 +1558,7 @@ window.STORY = {
     next: "n5a"
   },
   n5a: {
-    bg: "b11",
+    bg: "b17",
     cg: null,
     night: 5,
     start: true,
