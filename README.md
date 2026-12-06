@@ -56,7 +56,7 @@ La tarta se compone de **piezas independientes**, cada una con su imagen en `ass
 |---|---|
 | `tarta/base` | El piso de abajo |
 | `tarta/arriba` | El piso de arriba |
-| `tarta/vela` | UNA vela; se repite para todas (una por cada año de `edad`, o `tarta.velas.cantidad`) |
+| `tarta/vela` | UNA vela; se repite para todas (por defecto 3, todas del mismo tamaño; se cambia con `tarta.velas.cantidad`) |
 | `tarta/llama1`, `llama2`, `llama3` | Fotogramas del fuego (mínimo 3; admite hasta `llama8`) |
 
 - **Fuego interactivo:** al acercar el ratón (o pasar el dedo) a una llama, esta se inclina y **cambia de fotograma sin parar** (llama1 → llama3 → llama2…), simulando el movimiento. En reposo parpadea despacio. Al pulsar **Soplar** se doblan, se apagan una a una y sale humo. Cada vela es independiente.
@@ -69,13 +69,13 @@ Abre `https://zorrozombie.github.io/?ir=cake&debug=1`: se dibujan las cajas de c
 
 ```js
 tarta: {
-  arriba: { ancho: 72, solape: 8 },   // ancho del piso de arriba (% de la base) y cuánto se hunde en ella (%)
-  velas:  { cantidad: 0, x1: 16, x2: 84, y: 22, curva: 6, alto: 26 },
+  arriba: { ancho: 70, solape: 12 },  // ancho del piso de arriba (% de la base) y cuánto se hunde en ella (% del alto de la base)
+  velas:  { cantidad: 3, x1: 30, x2: 70, y: 24, curva: 3, alto: 22 },
   llama:  { alto: 60, baja: 14 },     // alto respecto a la vela (%) y cuánto se hunde en la mecha (%)
   titulo: { color: "#f7d98a" }
 }
 ```
-Las proporciones salen del tamaño real de cada imagen, así que puedes usar el tamaño que quieras.
+El juego **recorta solo los márgenes transparentes** de cada PNG, así que las piezas encajan aunque tengan aire alrededor. No dibujes sombras sueltas en `vela` ni `arriba`: si las llevan, se verán como una mancha oscura. Las proporciones salen del tamaño real de cada imagen, así que puedes usar el tamaño que quieras.
 
 ### 4.2 Pétalos
 `ui/petalo1`, `ui/petalo2`, `ui/petalo3` son tres pétalos distintos. Se usan en el **contador** (el pétalo gastado se ve apagado y en gris) y son los mismos que **caen al final** del juego. Si faltan, se ve una silueta rosa con el nombre del archivo.

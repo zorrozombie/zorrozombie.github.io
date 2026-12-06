@@ -12,8 +12,8 @@
     alias: {}, placeholders: true, marcoDialogo: false, velocidad: 24, musica: ''
   }, USER_CFG);
   const TARTA_DEF = {
-    arriba: { ancho: 72, solape: 8 },
-    velas: { cantidad: 0, x1: 16, x2: 84, y: 22, curva: 6, alto: 26 },
+    arriba: { ancho: 70, solape: 12 },
+    velas: { cantidad: 3, x1: 30, x2: 70, y: 24, curva: 3, alto: 22 },
     llama: { alto: 60, baja: 14 },
     titulo: { color: '#f7d98a' }
   };
@@ -383,7 +383,7 @@
     $('#clue-title').textContent = c.title;
     $('#clue-text').textContent = c.text;
     const card = $('#clue-card .clue-card');
-    if (UI.card) card.style.backgroundImage = 'url("' + UI.card + '")';
+    if (UI.card) { card.style.backgroundImage = 'url("' + UI.card + '")'; card.classList.add('img'); }
     $('#clue-card').hidden = false;
     modal = true;
     setTimeout(() => $('#clue-ok').focus(), 50);
@@ -403,7 +403,7 @@
       else d.textContent = 'Página ' + (i + 1) + ': aún en blanco…';
       pages.appendChild(d);
     });
-    if (UI.book) $('#notebook .book').style.backgroundImage = 'url("' + UI.book + '")';
+    if (UI.book) { const bk = $('#notebook .book'); bk.style.backgroundImage = 'url("' + UI.book + '")'; bk.classList.add('img'); }
     $('#notebook').hidden = false;
     modal = true;
   }
@@ -711,11 +711,30 @@
 
   function setCakeOn(v) { cakeOn = v; $('#game').classList.toggle('cake-on', !!v); }
 
+  // Recorta los márgenes transparentes de la imagen (así las piezas encajan aunque el PNG tenga aire alrededor)
+  function trim(img) {
+    try {
+      const w = img.naturalWidth, h = img.naturalHeight;
+      if (!w || !h) return img;
+      const t = document.createElement('canvas'); t.width = w; t.height = h;
+      const x = t.getContext('2d'); x.drawImage(img, 0, 0);
+      const d = x.getImageData(0, 0, w, h).data;
+      let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
+        if (d[(y * w + xx) * 4 + 3] > 40) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+      if (x1 < 0 || (x0 === 0 && y0 === 0 && x1 === w - 1 && y1 === h - 1)) return img;
+      const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
+      o.getContext('2d').drawImage(t, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+      return o;
+    } catch (e) { return img; }                                   // p. ej. imágenes de otro dominio sin CORS
+  }
+
   function loadCakeImages() {
     const ex = exts(C.charExt), done = () => { TK.pending--; };
-    ['base', 'arriba', 'vela'].forEach((n) => cachedLoad(urlsFor(['tarta/' + n], ex), (u, img) => { TK[n] = img; done(); }));
+    ['base', 'arriba', 'vela'].forEach((n) => cachedLoad(urlsFor(['tarta/' + n], ex), (u, img) => { TK[n] = img ? trim(img) : img; done(); }));
     for (let i = 1; i <= MAX_LLAMAS; i++) {
-      ((j) => cachedLoad(urlsFor(['tarta/llama' + j], ex), (u, img) => { TK.llamas[j - 1] = img; done(); }))(i);
+      ((j) => cachedLoad(urlsFor(['tarta/llama' + j], ex), (u, img) => { TK.llamas[j - 1] = img ? trim(img) : img; done(); }))(i);
     }
   }
   const cakeFrames = () => TK.llamas.filter(Boolean);
@@ -732,10 +751,10 @@
   let UL = null;
   function unitLayout() {
     const T = C.tarta;
-    const asp = (im, d) => (im && im.naturalHeight) ? im.naturalWidth / im.naturalHeight : d;
+    const asp = (im, d) => (im && im.height) ? im.width / im.height : d;
     const bW = 100, bH = bW / asp(TK.base, 2.6);
     const tW = bW * T.arriba.ancho / 100, tH = tW / asp(TK.arriba, 2.9);
-    const tY = -tH + tH * T.arriba.solape / 100;                      // la base empieza en y = 0
+    const tY = -tH + bH * T.arriba.solape / 100;                      // la base empieza en y = 0
     const candleH = tW * T.velas.alto / 100, candleW = candleH * asp(TK.vela, 0.16);
     const flameH = candleH * T.llama.alto / 100;
     const cant = parseInt(T.velas.cantidad, 10);
@@ -984,7 +1003,6 @@
 
   function drawCandle(c, k) {
     const w = LAY.cw, h = LAY.ch, x = k.px, y = k.py;
-    c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(x + w * 0.2, y, w * 0.9, w * 0.3, 0, 0, 6.2832); c.fill();
     if (TK.vela) { c.drawImage(TK.vela, x - w / 2, y - h, w, h); return; }
     c.save();                                                       // silueta de vela
     c.fillStyle = k.color; c.fillRect(x - w / 2, y - h, w, h);
@@ -1037,7 +1055,7 @@
     if (!im || a <= 0.01) return;
     const lean = k.lean + k.sway;
     const sx = k.size * (1 + k.agit * 0.08), sy = k.size * k.fl * (1 - Math.abs(lean) * 0.08);
-    const fw = LAY.fh * (im.naturalWidth / im.naturalHeight);
+    const fw = LAY.fh * (im.width / im.height);
     c.save();
     c.globalAlpha = a;
     c.translate(k.fx, k.fy); c.rotate(lean * 0.42); c.scale(sx, sy);
@@ -1068,8 +1086,8 @@
     const tx = ox + (UL.bW - UL.tW) / 2 * s, ty = oy + UL.tY * s;
     const ph = C.placeholders, ext = exts(C.charExt)[0];
 
-    c.fillStyle = 'rgba(0,0,0,.28)';
-    c.beginPath(); c.ellipse(ox + bw / 2, oy + bh, bw * 0.56, Math.max(4, bw * 0.04), 0, 0, 6.2832); c.fill();
+    c.fillStyle = 'rgba(0,0,0,.2)';
+    c.beginPath(); c.ellipse(ox + bw / 2, oy + bh - 2, bw * 0.46, Math.max(3, bw * 0.025), 0, 0, 6.2832); c.fill();
     if (TK.base) c.drawImage(TK.base, ox, oy, bw, bh); else silTier(c, ox, oy, bw, bh, ph ? 'falta: tarta/base.' + ext : '');
     if (TK.arriba) c.drawImage(TK.arriba, tx, ty, tw, th); else silTier(c, tx, ty, tw, th, ph ? 'falta: tarta/arriba.' + ext : '');
     ks.slice().sort((a, b) => a.uy - b.uy).forEach((k) => drawCandle(c, k));
@@ -1078,7 +1096,7 @@
       let sum = 0;
       ks.forEach((k) => { if (k.lit) sum += k.size; });
       const lf = ks.length ? sum / ks.length : 0;
-      c.fillStyle = 'rgba(6,3,22,' + (0.36 + 0.5 * (1 - lf)).toFixed(3) + ')';
+      c.fillStyle = 'rgba(6,3,22,' + (0.16 + 0.6 * (1 - lf)).toFixed(3) + ')';
       c.fillRect(0, 0, w, h);
     }
 

@@ -66,11 +66,11 @@ window.CONFIG = {
      Con ?debug=1 en la URL se ven las cajas de cada pieza para ajustar.
      ---------------------------------------------------------- */
   tarta: {
-    // Piso de arriba: ancho respecto a la base (%) y cuánto se hunde en ella (% de su alto)
-    arriba: { ancho: 72, solape: 8 },
+    // Piso de arriba: ancho respecto a la base (%) y cuánto se hunde en ella (% del alto de la BASE)
+    arriba: { ancho: 70, solape: 12 },
     // Velas: cantidad (0 = usa "edad"), x1..x2 = tramo horizontal sobre el piso de arriba (%),
     // y = altura de su base sobre el piso (% desde su borde superior), curva = arco, alto = % del ancho del piso
-    velas: { cantidad: 0, x1: 16, x2: 84, y: 22, curva: 6, alto: 26 },
+    velas: { cantidad: 3, x1: 30, x2: 70, y: 24, curva: 3, alto: 22 },
     // Llama: alto respecto a la vela (%) y cuánto se hunde en la mecha (%)
     llama: { alto: 60, baja: 14 },
     // Color del título
