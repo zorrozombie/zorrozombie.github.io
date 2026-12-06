@@ -99,8 +99,8 @@ La abuela y las voces sin cuerpo (dependienta, cerrojo, reloj) no llevan sprite:
 
 | Archivo | Uso |
 |---|---|
-| `ui/u01` | Fondo del cuaderno de pistas (botón 📖) |
-| `ui/u02` | Fondo de la tarjeta de pista que aparece al conseguirla |
+| `ui/u01` | **Opcional** · Fondo del cuaderno de pistas. Solo se usa si pones `fondoNotas: true` en `config.js` |
+| `ui/u02` | **Opcional** · Fondo de la tarjeta de pista. Solo se usa con `fondoNotas: true` |
 | `ui/petalo1` | Pétalo 1 (contador y pétalos que caen al final) |
 | `ui/petalo2` | Pétalo 2 |
 | `ui/petalo3` | Pétalo 3 |

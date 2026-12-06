@@ -8,7 +8,7 @@
   const C = Object.assign({
     nombre: 'Estela', creadoPor: '', de: '', edad: 5, petalos: 3, mensajeFinal: [],
     imageBase: 'assets/img/', bgExt: ['webp', 'jpg', 'png'], charExt: ['png', 'webp'],
-    dedicatoria: '', fondoFoco: {},
+    dedicatoria: '', fondoNotas: false, fondoFoco: {},
     alias: {}, placeholders: true, marcoDialogo: false, velocidad: 24, musica: ''
   }, USER_CFG);
   const TARTA_DEF = {
@@ -383,7 +383,7 @@
     $('#clue-title').textContent = c.title;
     $('#clue-text').textContent = c.text;
     const card = $('#clue-card .clue-card');
-    if (UI.card) { card.style.backgroundImage = 'url("' + UI.card + '")'; card.classList.add('img'); }
+    if (UI.card && C.fondoNotas) { card.style.backgroundImage = 'url("' + UI.card + '")'; card.classList.add('img'); }
     $('#clue-card').hidden = false;
     modal = true;
     setTimeout(() => $('#clue-ok').focus(), 50);
@@ -403,7 +403,7 @@
       else d.textContent = 'Página ' + (i + 1) + ': aún en blanco…';
       pages.appendChild(d);
     });
-    if (UI.book) { const bk = $('#notebook .book'); bk.style.backgroundImage = 'url("' + UI.book + '")'; bk.classList.add('img'); }
+    if (UI.book && C.fondoNotas) { const bk = $('#notebook .book'); bk.style.backgroundImage = 'url("' + UI.book + '")'; bk.classList.add('img'); }
     $('#notebook').hidden = false;
     modal = true;
   }
@@ -775,12 +775,12 @@
   const LAY = { s: 1, ox: 0, oy: 0, fh: 10, ch: 10, cw: 3 };
   function fitLayout(w, h, topR, botR) {
     const padX = Math.max(10, w * 0.04);
-    const availW = w - 2 * padX, availH = Math.max(60, h - topR - botR);
+    const DOWN = 34, availW = w - 2 * padX, availH = Math.max(60, h - topR - botR - DOWN);
     const gh = UL.bH - UL.minY;
     const s = Math.min(availW / UL.bW, availH / gh);
     LAY.s = s;
     LAY.ox = (w - UL.bW * s) / 2;
-    LAY.oy = topR + (availH - gh * s) / 2 - UL.minY * s;            // y de pantalla = oy + y_unidades * s
+    LAY.oy = topR + DOWN + (availH - gh * s) / 2 - UL.minY * s;            // y de pantalla = oy + y_unidades * s
     LAY.fh = UL.flameH * s; LAY.ch = UL.candleH * s; LAY.cw = UL.candleW * s;
   }
   function placeCandles(ks) {
@@ -866,6 +866,7 @@
     const b = $('#blow');
     b.classList.remove('gone'); b.disabled = true;
     resizeCake();
+    if (document.fonts && document.fonts.load) document.fonts.load('700 40px "Cinzel Decorative"').then(() => { if (cakeOn) measureCake(); }).catch(() => {});
     makeCandles();
     blowing = false; finished = false; smoke = []; cakeT0 = performance.now();
     mouse.active = false; mouse.x = mouse.y = -999;

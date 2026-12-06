@@ -33,6 +33,10 @@ window.CONFIG = {
   bgExt: ["webp", "jpg", "png"],     // fondos (bg/) e ilustraciones (cg/)
   charExt: ["png", "webp"],          // sprites (char/) e interfaz (ui/)
 
+  // Usar las imágenes ui/u01 (cuaderno) y ui/u02 (tarjeta de pista) como fondo de las notas.
+  // Por defecto false: se ven con el estilo sencillo y se leen bien.
+  fondoNotas: false,
+
   // Punto del fondo que debe quedar visible cuando la pantalla es estrecha
   // (por defecto el centro). Formato CSS "x y". Ejemplo: { b05: "35% 50%" }
   fondoFoco: {},
