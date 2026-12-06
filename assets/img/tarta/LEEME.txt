@@ -1,0 +1,3 @@
+Pon aquí las imágenes de la tarta (PNG con fondo transparente). Nombres en minúsculas:
+base.png, arriba.png, vela.png, llama1.png, llama2.png, llama3.png (opcional: llama4 … llama8).
+Más detalles en IMAGENES.md.

@@ -1,1 +1,1 @@
-Pon aquí las imágenes de esta carpeta (ver IMAGENES.md). Nombres en minúsculas.
+Pon aquí los fondos (ver IMAGENES.md). Nombres en minúsculas: b01 … b17 (y b18 opcional).

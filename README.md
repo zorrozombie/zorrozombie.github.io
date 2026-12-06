@@ -19,7 +19,7 @@ game.js         El motor del juego
 README.md       Este archivo
 IMAGENES.md     Lista exacta de imágenes y cómo nombrarlas
 assets/img/
-  bg/           Fondos        b01 … b17
+  bg/           Fondos        b01 … b18 (b18 opcional)
   cg/           Ilustraciones cg01 … cg07
   tarta/        base, arriba, vela, llama1 … llama3
   char/         Sprites       s01, t02, j03, …
